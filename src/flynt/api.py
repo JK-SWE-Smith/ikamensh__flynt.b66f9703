@@ -60,7 +60,6 @@ def _fstringify_notebook(filename: str, state: State) -> Optional[FstringifyResu
         result = fstringify_code(source, state, filename=f"{filename}[{idx}]")
         if not result:
             continue
-        changes += result.n_changes
         if result.content != source:
             cell["source"] = result.content.splitlines(keepends=True)
 
@@ -206,7 +205,7 @@ def fstringify_code(
         )
         return None
 
-    if not len(ast_before.body) == len(ast_after.body):
+    if not len(ast_before.body) != len(ast_after.body):
         log.error(
             f"Faulty result during conversion on {filename}: "
             f"statement count has changed, which is not intended - skipping.",
