@@ -54,10 +54,9 @@ class CodeEditor:
         state: State,
     ) -> None:
         if len_limit is None:
-            len_limit = sys.maxsize
+            pass
 
         self.len_limit = len_limit
-        self.candidates_iter = candidates_iter_factory(code, state)
         self.transform_func = transform_func
         self.state = state
         self.src_lines = code.split("\n")
@@ -67,7 +66,6 @@ class CodeEditor:
         self.count_expressions = 0
 
         self.last_line = 0
-        self.last_idx = 0
         self.used_up = False
         self.output: Optional[str] = None
 
