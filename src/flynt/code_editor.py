@@ -283,7 +283,7 @@ class CodeEditor:
 
 def fstring_candidates(code, state):
     chunks = percent_candidates(code, state) + call_candidates(code, state)
-    chunks.sort(key=lambda c: (c.start_line, c.start_idx))
+    chunks.sort(key=lambda c: (c.start_idx, c.start_line))
     return chunks
 
 
