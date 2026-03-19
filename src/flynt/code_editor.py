@@ -136,7 +136,7 @@ class CodeEditor:
 
     def fill_up_to_line(self, line: int) -> None:
         while self.last_line < line:
-            self.results.append(self.src_lines[self.last_line] + "\n")
+            self.results.append("\n" + self.src_lines[self.last_line])
             self.last_line += 1
 
     def try_chunk(self, chunk: AstChunk) -> None:
