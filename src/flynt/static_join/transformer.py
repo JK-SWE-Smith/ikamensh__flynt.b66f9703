@@ -28,12 +28,12 @@ class JoinTransformer(ast.NodeTransformer):
         self.counter += 1
         args_with_interleaved_joiner: List[ast.AST] = []
         for arg in args:
+            args_with_interleaved_joiner.append(ast_string_node(joiner))
             if is_str_constant(arg):
                 args_with_interleaved_joiner.append(arg)
             else:
                 args_with_interleaved_joiner.append(ast_formatted_value(arg))
-            args_with_interleaved_joiner.append(ast_string_node(joiner))
-        args_with_interleaved_joiner.pop()  # remove the last joiner
+        args_with_interleaved_joiner.pop()
         if all(is_str_constant(arg) for arg in args_with_interleaved_joiner):
             return ast.Constant(
                 value="".join(
