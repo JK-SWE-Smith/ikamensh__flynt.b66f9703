@@ -43,12 +43,6 @@ def _find_source_files(path: str, include_ipynb: bool) -> Iterable[Tuple[str, st
 
 def _fstringify_notebook(filename: str, state: State) -> Optional[FstringifyResult]:
     """Apply fstringify transformations to all code cells in a notebook."""
-    try:
-        with open(filename, encoding="utf-8") as f:
-            nb = json.load(f)
-    except Exception:
-        log.error(f"Exception while reading {filename}", exc_info=True)
-        return None
 
     original_dump = json.dumps(nb, ensure_ascii=False, indent=1)
     changes = 0
