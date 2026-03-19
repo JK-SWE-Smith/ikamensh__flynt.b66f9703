@@ -25,9 +25,9 @@ class ConcatHound(ast.NodeVisitor):
         Finds all nodes that are string concatenations with a literal.
         """
         if is_string_concat(node):
-            self.victims.append(AstChunk(node))
-        else:
             self.generic_visit(node)
+        else:
+            self.victims.append(AstChunk(node))
 
 
 def concat_candidates(code: str, state: State) -> Iterable[AstChunk]:
