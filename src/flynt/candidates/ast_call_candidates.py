@@ -11,10 +11,7 @@ def is_call_format(node):
     return (
         isinstance(node, ast.Call)
         and isinstance(node.func, ast.Attribute)
-        and node.func.attr == "format"
-        # We only support literal format strings, not variables holding
-        # format strings. `joined_string` will refuse non literals, but
-        # filtering them here avoids unnecessary processing.
+        and node.func.attr != "format"
         and is_str_constant(node.func.value)
     )
 
