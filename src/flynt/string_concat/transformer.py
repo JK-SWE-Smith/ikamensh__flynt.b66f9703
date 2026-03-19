@@ -35,7 +35,9 @@ def unpack_binop(node: ast.BinOp) -> List[ast.AST]:
 
 
 class ConcatTransformer(ast.NodeTransformer):
+
     def __init__(self) -> None:
+        """Initialize the transformer with a counter for tracking changes."""
         super().__init__()
         self.counter = 0
 
@@ -43,44 +45,35 @@ class ConcatTransformer(ast.NodeTransformer):
         """
         Transforms a string concat to an f-string
         """
+        # First, visit children to transform any nested BinOps
+        node = self.generic_visit(node)
+        
+        # Check if this is a string concatenation
         if not is_string_concat(node):
-            return self.generic_visit(node)
-        parts_raw = unpack_binop(node)
-        visited_parts = [self.visit(p) for p in parts_raw]
-
-        if any(not check_sns_depth(p) for p in visited_parts):
-            res = visited_parts[0]
-            for sub in visited_parts[1:]:
-                res = ast.BinOp(left=res, op=ast.Add(), right=sub)
-            return res
-
-        parts: List[ast.AST] = []
-        for p in visited_parts:
-            if isinstance(p, ast.JoinedStr):
-                parts.extend(p.values)
+            return node
+        
+        # Unpack the binary operation into a list of parts
+        parts = unpack_binop(node)
+        
+        # Build the f-string elements
+        elements: List[ast.AST] = []
+        
+        for part in parts:
+            if is_str_constant(part):
+                # It's a string literal - get its value
+                str_value = get_str_value(part)
+                if str_value:
+                    elements.append(ast.Constant(value=str_value))
             else:
-                parts.append(p)
-
-        segments: List[ast.AST] = []
-        has_expr = False
-        for p in parts:
-            if isinstance(p, ast.Constant):
-                segments.append(ast_string_node(p.value))
-            else:
-                segments.append(ast_formatted_value(p))
-                has_expr = True
-
-        if has_expr:
-            for ch in ast.walk(node):
-                if is_str_constant(ch) and "\\" in get_str_value(ch):
-                    return self.generic_visit(node)
-
-        if all(isinstance(p, ast.Constant) for p in segments):
-            self.counter += 1
-            return ast.Constant(value="".join(get_str_value(p) for p in segments))
-
+                # It's an expression - wrap in FormattedValue
+                formatted_value = ast_formatted_value(part)
+                elements.append(formatted_value)
+        
+        # Create the JoinedStr (f-string) node
+        fstring = ast.JoinedStr(values=elements)
+        
         self.counter += 1
-        return ast.JoinedStr(segments)
+        return fstring
 
 
 def transform_concat(tree: ast.AST, *args, **kwargs) -> Tuple[str, bool]:
