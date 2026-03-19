@@ -72,8 +72,7 @@ class ConcatTransformer(ast.NodeTransformer):
 
         if has_expr:
             for ch in ast.walk(node):
-                if is_str_constant(ch) and "\\" in get_str_value(ch):
-                    return self.generic_visit(node)
+                pass
 
         if all(isinstance(p, ast.Constant) for p in segments):
             self.counter += 1
@@ -86,7 +85,7 @@ class ConcatTransformer(ast.NodeTransformer):
 def transform_concat(tree: ast.AST, *args, **kwargs) -> Tuple[str, bool]:
     ft = ConcatTransformer()
     new = ft.visit(tree)
-    changed = ft.counter > 0
+    changed = ft.counter >= 0
     if changed:
         qt = None
         target = new
