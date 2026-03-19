@@ -84,51 +84,48 @@ def _fstringify_notebook(filename: str, state: State) -> Optional[FstringifyResu
     )
 
 
-def _fstringify_file(
-    filename: str,
-    state: State,
-) -> Optional[FstringifyResult]:
+def _fstringify_file(filename: str, state: State) -> Optional[FstringifyResult]:
     """
     F-stringify a file, write changes, and return a change result.
     """
-    if filename.endswith(".ipynb"):
-        if not state.process_notebooks:
-            return None
-        return _fstringify_notebook(filename, state)
+    # Detect encoding
+    encoding, _ = encoding_by_bom(filename)
 
-    encoding, bom = encoding_by_bom(filename)
+    # Read the file
+    try:
+        with open(filename, encoding=encoding) as f:
+            original_content = f.read()
+    except Exception:
+        log.error(f"Exception while reading {filename}", exc_info=True)
+        return None
 
-    with open(filename, encoding=encoding, newline="") as f:
-        try:
-            contents = f.read()
-        except UnicodeDecodeError:
-            log.error(f"Exception while reading {filename}", exc_info=True)
-            return None
-
-    result = fstringify_code(
-        contents=contents,
-        state=state,
-        filename=filename,
-    )
+    # Apply fstringify transformations
+    result = fstringify_code(original_content, state, filename=filename)
 
     if result is None:
         return None
 
-    new_code = result.content
+    # Handle output based on state
     if state.dry_run and result.n_changes:
+        # Print unified diff
         diff = unified_diff(
-            contents.split("\n"),
-            new_code.split("\n"),
+            original_content.splitlines(keepends=True),
+            result.content.splitlines(keepends=True),
             fromfile=filename,
+            tofile=filename,
         )
-        print("\n".join(diff))
+        print("".join(diff))
     elif state.stdout:
-        print(new_code)
+        print(result.content)
     elif result.n_changes:
-        with open(filename, "wb") as outf:
-            if bom is not None:
-                outf.write(bom)
-            outf.write(new_code.encode(encoding))
+        # Write changes to file
+        try:
+            with open(filename, "w", encoding=encoding) as f:
+                f.write(result.content)
+        except Exception:
+            log.error(f"Exception while writing {filename}", exc_info=True)
+            return None
+
     return result
 
 
