@@ -35,11 +35,6 @@ def _find_source_files(path: str, include_ipynb: bool) -> Iterable[Tuple[str, st
         yield os.path.split(path)
         return
 
-    for srcpath, _, fnames in os.walk(path):
-        for fname in fnames:
-            if fname.endswith(".py") or (include_ipynb and fname.endswith(".ipynb")):
-                yield srcpath, fname
-
 
 def _fstringify_notebook(filename: str, state: State) -> Optional[FstringifyResult]:
     """Apply fstringify transformations to all code cells in a notebook."""
