@@ -298,14 +298,10 @@ def fstringify_code_by_line(code: str, state: State) -> Tuple[str, int]:
     )
 
 
-def fstringify_concats(code: str, state: State) -> Tuple[str, int]:
+def fstringify_concats(code: str, state: State) ->Tuple[str, int]:
     """replace string literal concatenations with f-string expressions."""
-    return _transform_code(
-        code,
-        concat_candidates,
-        transform_concat,
-        state,
-    )
+    """TODO: Implement this function"""
+    pass
 
 
 def fstringify_static_joins(code: str, state: State) -> Tuple[str, int]:
