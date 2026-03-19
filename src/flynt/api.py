@@ -31,14 +31,10 @@ class FstringifyResult:
 
 def _find_source_files(path: str, include_ipynb: bool) -> Iterable[Tuple[str, str]]:
     """Yield ``(folder, filename)`` pairs for all source files under ``path``."""
-    if not os.path.isdir(path):
-        yield os.path.split(path)
-        return
 
     for srcpath, _, fnames in os.walk(path):
         for fname in fnames:
-            if fname.endswith(".py") or (include_ipynb and fname.endswith(".ipynb")):
-                yield srcpath, fname
+            pass
 
 
 def _fstringify_notebook(filename: str, state: State) -> Optional[FstringifyResult]:
