@@ -123,7 +123,7 @@ def formatted_value(
     return ast_formatted_value(val, fmt_str=fmt_prefix + fmt_spec)
 
 
-def transform_dict(node: ast.BinOp, aggressive: int = 0) -> ast.JoinedStr:
+def transform_dict(node: ast.BinOp, aggressive: int=0) ->ast.JoinedStr:
     """Convert a `BinOp` `%` formatted str with a name representing a Dict on the right to an f-string.
 
     Takes an ast.BinOp representing `"1. %(key1)s 2. %(key2)s" % mydict`
@@ -136,55 +136,53 @@ def transform_dict(node: ast.BinOp, aggressive: int = 0) -> ast.JoinedStr:
     """
     assert is_str_constant(node.left)
     format_str = get_str_value(node.left)
-    matches = DICT_PATTERN.findall(format_str)
-    if len(matches) != len(ANY_DICT.findall(format_str)):
-        raise ConversionRefused("Some locations have unknown format modifiers.")
-
-    spec = []
-    for idx, m in enumerate(matches):
-        _, var_key, prefix, fmt_str, _ = SPLIT_DICT_PATTERN.split(m)
-        if not var_key:
-            raise FlyntException("could not find dict key")
-        spec.append((prefix, var_key, fmt_str))
-
-    # build result node
+    
+    # Get the dict (either a Name or a Dict literal)
+    dict_node = node.right
+    
+    # Find all dict-style format specifiers
+    matches = SPLIT_DICT_PATTERN.findall(format_str)
+    
+    # If the right side is a Dict literal, check that keys match
+    if isinstance(dict_node, ast.Dict):
+        if len(dict_node.keys) != len(matches):
+            raise ConversionRefused("This expression involves dict unpacking.")
+    
+    # Split the format string by dict-style patterns
+    # The pattern captures: key, prefix, format_spec
+    # So we split by the full pattern and iterate
     segments: List[ast.AST] = []
-    spec.reverse()
-    blocks = DICT_PATTERN.split(format_str)
-
-    mapping = {}
-    if isinstance(node.right, ast.Dict):
-        for k, v in zip(node.right.keys, node.right.values):
-            if k is not None:
-                mapping[str(ast.literal_eval(k))] = v
-
-        def make_fv(key: str):
-            # only allow reused keys when aggressive is on
-            return mapping[key] if aggressive else mapping.pop(key)
-
-    else:
-
-        def make_fv(key: str):
-            return ast.Subscript(
-                value=node.right,
-                slice=ast.Index(value=ast.Constant(value=key)),
-            )
-
-    for block in blocks:
-        # if this block matches a %(arg)s pattern then inject f-string instead
-        if DICT_PATTERN.match(block):
-            prefix, var_key, fmt_str = spec.pop()
-            fv = formatted_value(
-                prefix,
-                fmt_str,
-                make_fv(var_key),
-                aggressive=aggressive,
-            )
-            segments.append(fv)
-        else:
-            # no match means it's just a literal string
-            segments.append(ast_string_node(block.replace("%%", "%")))
-
+    
+    # Split the format string - returns parts between the dict patterns
+    # We need to use a pattern that matches the dict format specifiers
+    parts = DICT_PATTERN.split(format_str)
+    
+    # First part is the string before any format spec
+    segments.append(ast_string_node(parts[0].replace("%%", "%")))
+    
+    # Iterate through the matches and remaining parts
+    # parts has format: [text0, match0, text1, match1, text2, ...]
+    # matches has format: [(key, prefix, format_spec), ...]
+    for i, match in enumerate(matches):
+        key, fmt_prefix, fmt_spec = match
+        
+        # Create subscript access: dict_node['key']
+        key_node = ast.Constant(value=key)
+        subscript_node = ast.Subscript(
+            value=dict_node,
+            slice=key_node,
+            ctx=ast.Load()
+        )
+        
+        # Create the formatted value
+        fv = formatted_value(fmt_prefix, fmt_spec, subscript_node, aggressive=aggressive)
+        segments.append(fv)
+        
+        # Add the text after this format spec (at index 2*i + 1 in parts)
+        text_idx = 2 * i + 1
+        if text_idx < len(parts):
+            segments.append(ast_string_node(parts[text_idx].replace("%%", "%")))
+    
     return ast.JoinedStr(segments)
 
 
