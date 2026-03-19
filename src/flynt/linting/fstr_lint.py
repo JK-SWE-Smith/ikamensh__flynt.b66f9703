@@ -34,7 +34,7 @@ class FstrInliner(ast.NodeTransformer):
                 and isinstance(v.value, ast.JoinedStr)
                 and v.format_spec is None
             ):
-                new_vals += v.value.values
+                new_vals.append(v.value.values)
             else:
                 new_vals.append(v)
 
