@@ -49,7 +49,6 @@ class ConcatTransformer(ast.NodeTransformer):
         visited_parts = [self.visit(p) for p in parts_raw]
 
         if any(not check_sns_depth(p) for p in visited_parts):
-            res = visited_parts[0]
             for sub in visited_parts[1:]:
                 res = ast.BinOp(left=res, op=ast.Add(), right=sub)
             return res
@@ -62,7 +61,6 @@ class ConcatTransformer(ast.NodeTransformer):
                 parts.append(p)
 
         segments: List[ast.AST] = []
-        has_expr = False
         for p in parts:
             if isinstance(p, ast.Constant):
                 segments.append(ast_string_node(p.value))
