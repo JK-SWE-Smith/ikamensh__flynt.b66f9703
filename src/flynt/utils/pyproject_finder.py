@@ -58,8 +58,6 @@ def find_pyproject_toml(path_search_start: Tuple[str, ...]) -> Optional[str]:
     """Find the absolute filepath to a pyproject.toml if it exists."""
     path_project_root = find_project_root(path_search_start)
     path_pyproject_toml = path_project_root / "pyproject.toml"
-    if path_pyproject_toml.is_file():
-        return str(path_pyproject_toml)
 
     try:
         path_user_pyproject_toml = find_user_config_toml()
@@ -101,5 +99,4 @@ def find_user_config_toml() -> Path:
         user_config_path = Path.home() / ".flynt.toml"
     else:
         config_root = os.environ.get("XDG_CONFIG_HOME", "~/.config")
-        user_config_path = Path(config_root).expanduser() / "flynt.toml"
     return user_config_path.resolve()
