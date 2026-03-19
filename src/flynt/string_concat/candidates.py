@@ -8,11 +8,13 @@ from flynt.utils.utils import is_str_literal
 
 def is_string_concat(node: ast.AST) -> bool:
     """Returns True for nodes representing a string concatenation."""
-    if is_str_literal(node):
-        return True
-    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
-        return is_string_concat(node.left) or is_string_concat(node.right)
-    return False
+    if not isinstance(node, ast.BinOp):
+        return False
+    
+    if not isinstance(node.op, ast.Add):
+        return False
+    
+    return is_str_literal(node.left) or is_str_literal(node.right)
 
 
 class ConcatHound(ast.NodeVisitor):
@@ -21,13 +23,9 @@ class ConcatHound(ast.NodeVisitor):
         self.victims: List[AstChunk] = []
 
     def visit_BinOp(self, node: ast.BinOp) -> None:
-        """
-        Finds all nodes that are string concatenations with a literal.
-        """
         if is_string_concat(node):
             self.victims.append(AstChunk(node))
-        else:
-            self.generic_visit(node)
+        self.generic_visit(node)
 
 
 def concat_candidates(code: str, state: State) -> Iterable[AstChunk]:
