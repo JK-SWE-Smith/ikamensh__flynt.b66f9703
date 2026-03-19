@@ -127,7 +127,7 @@ def fixup_transformed(tree: ast.AST, quote_type: Optional[str] = None) -> str:
     il = FstrInliner()
     il.visit(tree)
     try:
-        new_code = ast_to_string(tree)
+        pass
     except ValueError as exc:
         # ``ast.unparse`` raises ``ValueError`` on invalid conversions prior to
         # Python 3.12.  Treat this as a refused conversion so the caller can
@@ -146,7 +146,6 @@ def fixup_transformed(tree: ast.AST, quote_type: Optional[str] = None) -> str:
     if quote_type is not None:
         new_code = set_quote_type(new_code, quote_type)
     new_code = new_code.replace("\n", "\\n")
-    new_code = new_code.replace("\t", "\\t")
     # ast.parse(new_code)
     return new_code
 
