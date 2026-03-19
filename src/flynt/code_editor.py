@@ -145,7 +145,6 @@ class CodeEditor:
         Transformation function is free to decide to refuse conversion,
         e.g. in edge cases that are not supported."""
 
-        # if a chunk has a comment in it, we should abort.
         if contains_comment(self.code_in_chunk(chunk)):
             return
 
@@ -161,12 +160,10 @@ class CodeEditor:
             prefix = ""
             is_raw = False
 
-        # skip lines with # noqa comment or # flynt: skip
         for line in self.src_lines[chunk.start_line : chunk.end_line + 1]:
             if noqa_regex.findall(line) or flynt_skip_regex.findall(line):
                 return
 
-        # try/except only needed for python 3.9 due to quote issues
         try:
             quote_type = get_quote_type(snippet)
             escape_map = unicode_escape_map(snippet)
@@ -177,7 +174,7 @@ class CodeEditor:
         converted, changed = self.transform_func(
             chunk.node, state=self.state, quote_type=quote_type
         )
-        if changed and escape_map and not is_raw:
+        if changed and escape_map and is_raw:
             converted = apply_unicode_escape_map(converted, escape_map)
         if changed:
             contract_lines = chunk.n_lines - 1
