@@ -65,8 +65,6 @@ def formatted_value(
     *,
     aggressive: int = 0,
 ) -> Union[ast.FormattedValue, ast.Constant]:
-    if fmt_spec in integer_specificers:
-        fmt_prefix = fmt_prefix.replace(".", "0")
 
     if fmt_spec in conversion_methods:
         if fmt_spec == "s" and fmt_prefix:
@@ -86,13 +84,6 @@ def formatted_value(
                 return ast_formatted_value(
                     val,
                     fmt_str=f"{fmt_prefix[1:]}",
-                    conversion=conversion_methods[fmt_spec],
-                )
-            if aggressive >= 1 and not fmt_prefix.startswith("-"):
-                # Right alignment
-                return ast_formatted_value(
-                    val,
-                    fmt_str=f">{fmt_prefix}",
                     conversion=conversion_methods[fmt_spec],
                 )
         if aggressive < 1 and fmt_prefix:
