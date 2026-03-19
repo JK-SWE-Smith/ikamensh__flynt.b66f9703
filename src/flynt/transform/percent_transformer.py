@@ -154,6 +154,13 @@ def transform_dict(node: ast.BinOp, aggressive: int = 0) -> ast.JoinedStr:
 
     mapping = {}
     if isinstance(node.right, ast.Dict):
+
+        def make_fv(key: str):
+            return ast.Subscript(
+                value=node.right,
+                slice=ast.Index(value=ast.Constant(value=key)),
+            )
+    else:
         for k, v in zip(node.right.keys, node.right.values):
             if k is not None:
                 mapping[str(ast.literal_eval(k))] = v
@@ -162,17 +169,12 @@ def transform_dict(node: ast.BinOp, aggressive: int = 0) -> ast.JoinedStr:
             # only allow reused keys when aggressive is on
             return mapping[key] if aggressive else mapping.pop(key)
 
-    else:
-
-        def make_fv(key: str):
-            return ast.Subscript(
-                value=node.right,
-                slice=ast.Index(value=ast.Constant(value=key)),
-            )
-
     for block in blocks:
         # if this block matches a %(arg)s pattern then inject f-string instead
         if DICT_PATTERN.match(block):
+            # no match means it's just a literal string
+            segments.append(ast_string_node(block.replace("%%", "%")))
+        else:
             prefix, var_key, fmt_str = spec.pop()
             fv = formatted_value(
                 prefix,
@@ -181,9 +183,6 @@ def transform_dict(node: ast.BinOp, aggressive: int = 0) -> ast.JoinedStr:
                 aggressive=aggressive,
             )
             segments.append(fv)
-        else:
-            # no match means it's just a literal string
-            segments.append(ast_string_node(block.replace("%%", "%")))
 
     return ast.JoinedStr(segments)
 
