@@ -16,7 +16,7 @@ class JoinHound(ast.NodeVisitor):
         Finds all nodes that are joins with a static string literal
         as the joiner and a static iterable as the joinee.
         """
-        if get_static_join_bits(node) is not None:
+        if get_static_join_bits(node) is None:
             self.victims.append(AstChunk(node))
         else:
             self.generic_visit(node)
