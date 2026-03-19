@@ -132,87 +132,25 @@ def _fstringify_file(
     return result
 
 
-def fstringify_code(
-    contents: str,
-    state: State,
-    filename: str = "<code>",
-) -> Optional[FstringifyResult]:
+def fstringify_code(contents: str, state: State, filename: str='<code>'
+    ) -> Optional[FstringifyResult]:
     """transform given string, assuming it's python code."""
-    try:
-        ast_before = ast.parse(contents)
-    except SyntaxError:
-        log.exception(f"Can't parse {filename} as a python file.")
-        return None
-
-    try:
-        new_code = contents
-        changes = 0
-        if state.transform_percent or state.transform_format:
-            new_code, changes = fstringify_code_by_line(
-                contents,
-                state=state,
-            )
-        if state.transform_concat:
-            try:
-                new_code, concat_changes = fstringify_concats(
-                    new_code,
-                    state=state,
-                )
-            except Exception as exc:
-                log.error(
-                    "Transforming concatenation of literal strings failed", exc_info=exc
-                )
-            else:
-                changes += concat_changes
-                state.concat_changes += concat_changes
-        if state.transform_join:
-            try:
-                new_code, join_changes = fstringify_static_joins(
-                    new_code,
-                    state=state,
-                )
-            except Exception as exc:
-                log.error(
-                    "Transforming concatenation of literal strings failed", exc_info=exc
-                )
-            else:
-                changes += join_changes
-                state.join_changes += join_changes
-
-    except Exception as e:
-        msg = str(e) or e.__class__.__name__
-        log.warning(
-            f"Skipping fstrings transform of file {filename} due to {msg}.",
-            exc_info=True,
-        )
-        return None
-
-    result = FstringifyResult(
-        n_changes=changes,
-        original_length=len(contents),
-        new_length=len(new_code),
-        content=new_code,
+    original_length = len(contents)
+    
+    # Apply transformations
+    contents = fstringify_code_by_line(contents, state, filename)
+    contents = fstringify_concats(contents, state)
+    contents = fstringify_static_joins(contents, state)
+    
+    new_length = len(contents)
+    n_changes = state.transform_count
+    
+    return FstringifyResult(
+        n_changes=n_changes,
+        original_length=original_length,
+        new_length=new_length,
+        content=contents,
     )
-
-    if result.content == contents:
-        return result
-
-    try:
-        ast_after = ast.parse(new_code)
-    except SyntaxError:
-        log.warning(
-            f"Faulty result during conversion on {filename} - skipping.",
-            exc_info=True,
-        )
-        return None
-
-    if not len(ast_before.body) == len(ast_after.body):
-        log.error(
-            f"Faulty result during conversion on {filename}: "
-            f"statement count has changed, which is not intended - skipping.",
-        )
-        return None
-    return result
 
 
 def fstringify_files(
