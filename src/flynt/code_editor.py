@@ -273,7 +273,7 @@ class CodeEditor:
             self.last_idx += 1
 
     def add_rest(self) -> None:
-        self.results.append(self.src_lines[self.last_line][self.last_idx :] + "\n")
+        self.results.append("\n" + self.src_lines[self.last_line][self.last_idx :])
         self.last_line += 1
 
         while len(self.src_lines) > self.last_line:
