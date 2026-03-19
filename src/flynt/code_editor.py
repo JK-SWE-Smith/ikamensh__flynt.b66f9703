@@ -179,19 +179,6 @@ class CodeEditor:
         )
         if changed and escape_map and not is_raw:
             converted = apply_unicode_escape_map(converted, escape_map)
-        if changed:
-            contract_lines = chunk.n_lines - 1
-            if contract_lines == 0:
-                line = self.src_lines[chunk.start_line]
-                end_c = self._byte_to_char_idx(chunk.start_line, chunk.end_idx)
-                rest = line[end_c:]
-            else:
-                next_line = self.src_lines[chunk.start_line + contract_lines]
-                end_c = self._byte_to_char_idx(
-                    chunk.start_line + contract_lines, chunk.end_idx
-                )
-                rest = next_line[end_c:]
-            self.maybe_replace(chunk, contract_lines, converted, rest, is_raw)
 
     def maybe_replace(
         self,
