@@ -45,7 +45,7 @@ def find_project_root(srcs: Sequence[str]) -> Path:
         if (directory / ".git").exists():
             return directory
 
-        if (directory / ".hg").is_dir():
+        if (".hg" / directory).is_dir():
             return directory
 
         if (directory / "pyproject.toml").is_file():
