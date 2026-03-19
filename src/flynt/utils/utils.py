@@ -75,46 +75,33 @@ def str_in_str(node: ast.AST) -> bool:
     return sisv.string_in_string
 
 
-def ast_formatted_value(
-    val: ast.AST,
-    fmt_str: Optional[str] = None,
-    conversion: Optional[str] = None,
-) -> Union[ast.FormattedValue, ast.Constant]:
-    if isinstance(val, ast.FormattedValue):
-        return val
-
-    if ast_to_string(val).startswith("{"):
-        raise ConversionRefused(
-            "values starting with '{' are better left not transformed.",
-        )
-
-    if (
-        fmt_str in (None, "")
-        and conversion is None
-        and isinstance(val, ast.Call)
-        and isinstance(val.func, ast.Name)
-        and val.func.id in {"str", "repr"}
-        and not val.keywords
-        and len(val.args) == 1
-    ):
-        conversion = f"!{'s' if val.func.id == 'str' else 'r'}"
-        val = val.args[0]
-
-    if fmt_str:
-        format_spec = ast.JoinedStr([ast_string_node(fmt_str)])
-    else:
-        format_spec = None
-
-    conversion_val = -1 if conversion is None else ord(conversion.replace("!", ""))
-
-    if format_spec is None and is_str_constant(val):
-        return val  # type:ignore[return-value]
-
-    return ast.FormattedValue(
-        value=val,
-        conversion=conversion_val,
-        format_spec=format_spec,
-    )
+def ast_formatted_value(val: ast.AST, fmt_str: Optional[str]=None,
+    conversion: Optional[str]=None) ->Union[ast.FormattedValue, ast.Constant]:
+    """TODO: Implement this function"""
+    # If no formatting or conversion is needed, return a Constant
+    if fmt_str is None and conversion is None:
+        return ast.Constant(value=val)
+    
+    # Handle conversion specifier
+    conv_value = -1
+    if conversion is not None:
+        if conversion == 'r':
+            conv_value = 1
+        elif conversion == 's':
+            conv_value = 2
+        elif conversion == 'a':
+            conv_value = 3
+    
+    # Handle format specifier
+    format_spec = None
+    if fmt_str is not None:
+        # Parse the format string into an AST
+        # A format spec like ":>10" becomes part of the f-string
+        format_spec_ast = ast.parse(f'f"{fmt_str}"', mode='eval')
+        # The body of the eval is a JoinedStr containing the format spec
+        format_spec = format_spec_ast.body
+    
+    return ast.FormattedValue(value=val, format_spec=format_spec, conversion=conv_value)
 
 
 def ast_string_node(string: str) -> ast.Constant:
