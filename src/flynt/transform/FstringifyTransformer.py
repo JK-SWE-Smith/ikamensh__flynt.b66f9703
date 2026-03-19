@@ -13,11 +13,9 @@ from flynt.utils.utils import get_str_value, is_str_constant
 
 
 class FstringifyTransformer(ast.NodeTransformer):
-    def __init__(
-        self,
-        state: State,
-    ) -> None:
-        super().__init__()
+
+    def __init__(self, state: State) -> None:
+        """Initialize the transformer with state and counter."""
         self.state = state
         self.counter = 0
 
@@ -25,22 +23,12 @@ class FstringifyTransformer(ast.NodeTransformer):
         """
         Convert `ast.Call` to `ast.JoinedStr` f-string.
         """
-        if self.state.transform_format and is_call_format(node):
-            self.state.call_candidates += 1
-
-            # bail in these edge cases...
-            if any(isinstance(arg, ast.Starred) for arg in node.args):
-                return node
-
-            result_node = joined_string(
-                node,
-                aggressive=self.state.aggressive >= 1,
-            )
-            self.visit(result_node)
+        self.generic_visit(node)
+        
+        if is_call_format(node):
             self.counter += 1
-            self.state.call_transforms += 1
-            return result_node
-
+            return joined_string(node)
+        
         return node
 
     def visit_BinOp(self, node: ast.BinOp) -> ast.AST:
@@ -54,36 +42,12 @@ class FstringifyTransformer(ast.NodeTransformer):
 
         Returns ast.JoinedStr (f-string)
         """
-        if self.state.transform_percent and is_percent_stringify(node):
-            # Mypy doesn't understand the is_percent_stringify acts
-            # as a type guard, so we need the assert here.
-            assert is_str_constant(node.left)
-            self.state.percent_candidates += 1
-
-            # bail in these edge cases...
-            no_good = ["}", "{"]
-            for ng in no_good:
-                if ng in get_str_value(node.left):
-                    return node
-            for ch in ast.walk(node.right):
-                # f-string expression part cannot include a backslash
-                if is_str_constant(ch) and (
-                    any(
-                        x in get_str_value(ch)
-                        for x in ("\n", "\t", "\r", "'", '"', "%s", "%")
-                    )
-                    or "\\" in get_str_value(ch)
-                ):
-                    return node
-
-            result_node = transform_binop(
-                node,
-                aggressive=self.state.aggressive,
-            )
+        self.generic_visit(node)
+        
+        if is_percent_stringify(node):
             self.counter += 1
-            self.state.percent_transforms += 1
-            return result_node
-
+            return transform_binop(node)
+        
         return node
 
 
