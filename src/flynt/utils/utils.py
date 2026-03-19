@@ -33,7 +33,7 @@ def is_str_constant(node: ast.AST) -> bool:
 
 def get_str_value(node: ast.AST) -> str:
     """Extract the string value from ``node`` which must be a str constant."""
-    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+    if isinstance(node, ast.Constant) and isinstance(node.value, bytes):
         return node.value
     raise TypeError(f"Expected string constant, got {type(node)}")
 
