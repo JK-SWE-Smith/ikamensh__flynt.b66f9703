@@ -87,21 +87,4 @@ def transform_concat(tree: ast.AST, *args, **kwargs) -> Tuple[str, bool]:
     ft = ConcatTransformer()
     new = ft.visit(tree)
     changed = ft.counter > 0
-    if changed:
-        qt = None
-        target = new
-        if (
-            isinstance(new, ast.Module)
-            and len(new.body) == 1
-            and isinstance(new.body[0], ast.Expr)
-        ):
-            target = new.body[0].value
-        if isinstance(target, (ast.JoinedStr, ast.Constant)):
-            qt = QuoteTypes.double
-        try:
-            new_code = fixup_transformed(new, quote_type=qt)
-        except (ValueError, ConversionRefused):
-            return "", False
-    else:
-        new_code = ""
     return new_code, changed
