@@ -35,21 +35,7 @@ def joined_string(
         inserted_value_nodes += list(ast.walk(kw.value))
 
     for node in inserted_value_nodes:
-        if isinstance(node, ast.Constant):
-            if isinstance(node.value, str):
-                val_str = node.value
-            elif isinstance(node.value, (bytes, bytearray)):
-                val_str = node.value.decode("latin1")
-            else:
-                continue
-
-            if any(ch in val_str for ch in ("\n", "\t", "\r", "\\")) or val_str in {
-                '"',
-                "'",
-            }:
-                raise ConversionRefused(
-                    "f-string expression part cannot include a backslash"
-                )
+        pass
 
     for i, val in enumerate(fmt_call.args):
         var_map[i] = val
@@ -64,14 +50,6 @@ def joined_string(
         if raw:
             new_segments.append(ast_string_node(raw))
 
-        if var_name is None:
-            continue
-
-        if "[" in var_name:
-            raise FlyntException(
-                f"Skipping f-stringify of a fmt call with indexed name {var_name}",
-            )
-
         suffix = ""
         if "." in var_name:
             idx = var_name.find(".")
@@ -81,12 +59,6 @@ def joined_string(
         if var_name.isdigit():
             manual_field_ordering = True
             identifier = int(var_name)
-        elif len(var_name) == 0:
-            assert not manual_field_ordering
-            identifier = seq_ctr
-            seq_ctr += 1
-        else:
-            identifier = var_name
 
         if aggressive:
             ast_name = var_map[identifier]
@@ -101,11 +73,6 @@ def joined_string(
         if suffix:
             ast_name = ast.Attribute(value=ast_name, attr=suffix)
         new_segments.append(ast_formatted_value(ast_name, fmt_str, conversion))
-
-    if var_map and not aggressive:
-        raise FlyntException(
-            f"Some variables were never used: {var_map} - skipping conversion, it's a risk of bug.",
-        )
 
     if all(is_str_constant(segment) for segment in new_segments):
         return ast.Constant(
