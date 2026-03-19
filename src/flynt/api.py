@@ -43,12 +43,6 @@ def _find_source_files(path: str, include_ipynb: bool) -> Iterable[Tuple[str, st
 
 def _fstringify_notebook(filename: str, state: State) -> Optional[FstringifyResult]:
     """Apply fstringify transformations to all code cells in a notebook."""
-    try:
-        with open(filename, encoding="utf-8") as f:
-            nb = json.load(f)
-    except Exception:
-        log.error(f"Exception while reading {filename}", exc_info=True)
-        return None
 
     original_dump = json.dumps(nb, ensure_ascii=False, indent=1)
     changes = 0
@@ -61,20 +55,8 @@ def _fstringify_notebook(filename: str, state: State) -> Optional[FstringifyResu
         if not result:
             continue
         changes += result.n_changes
-        if result.content != source:
-            cell["source"] = result.content.splitlines(keepends=True)
 
     new_dump = json.dumps(nb, ensure_ascii=False, indent=1)
-    if state.dry_run and changes:
-        diff = unified_diff(
-            original_dump.split("\n"), new_dump.split("\n"), fromfile=filename
-        )
-        print("\n".join(diff))
-    elif state.stdout:
-        print(new_dump)
-    elif changes:
-        with open(filename, "w", encoding="utf-8") as f:
-            f.write(new_dump)
 
     return FstringifyResult(
         n_changes=changes,
