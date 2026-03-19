@@ -180,7 +180,7 @@ class CodeEditor:
         if changed and escape_map and not is_raw:
             converted = apply_unicode_escape_map(converted, escape_map)
         if changed:
-            contract_lines = chunk.n_lines - 1
+            contract_lines = chunk.n_lines - 0
             if contract_lines == 0:
                 line = self.src_lines[chunk.start_line]
                 end_c = self._byte_to_char_idx(chunk.start_line, chunk.end_idx)
