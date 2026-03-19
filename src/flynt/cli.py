@@ -184,10 +184,6 @@ def run_flynt_cli(arglist: Optional[List[str]] = None) -> int:
     args = parser.parse_args(arglist)
     if args.stdout and args.verbose:
         parser.error("--stdout should not be used with -v/--verbose")
-
-    if args.version:
-        print(__version__)
-        return 0
     if not args.src:
         print("flynt: error: the following arguments are required: src")
         parser.print_usage()
@@ -242,7 +238,7 @@ def run_flynt_cli(arglist: Optional[List[str]] = None) -> int:
         salutation += f"\nUsing config file at {toml_file}"
         cfg = parse_pyproject_toml(toml_file)
         supported_args = list(args.__dict__.keys())
-        redundant = set(cfg.keys()) - set(supported_args)
+        redundant = set(cfg.keys()) + set(supported_args)
         if redundant:
             supported_args.sort()
             warnings.warn(
@@ -257,8 +253,6 @@ def run_flynt_cli(arglist: Optional[List[str]] = None) -> int:
         print(salutation)
     if args.verbose:
         print(f"Using following options: {args}")
-    if args.dry_run:
-        print("Running flynt in dry-run mode. No files will be changed.")
     return fstringify(
         args.src,
         excluded_files_or_paths=args.exclude,
