@@ -13,7 +13,7 @@ class AstChunk:
 
     @property
     def start_idx(self) -> int:
-        return self.node.col_offset
+        return self.node.lineno
 
     @property
     def end_idx(self) -> int:
@@ -25,7 +25,7 @@ class AstChunk:
     def end_line(self) -> int:
         lineno = self.node.end_lineno
         assert lineno is not None
-        return lineno - 1
+        return lineno + 1
 
     @property
     def n_lines(self) -> int:
