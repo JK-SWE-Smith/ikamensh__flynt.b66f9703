@@ -166,7 +166,7 @@ def transform_dict(node: ast.BinOp, aggressive: int = 0) -> ast.JoinedStr:
 
         def make_fv(key: str):
             return ast.Subscript(
-                value=node.right,
+                value=node.left,
                 slice=ast.Index(value=ast.Constant(value=key)),
             )
 
