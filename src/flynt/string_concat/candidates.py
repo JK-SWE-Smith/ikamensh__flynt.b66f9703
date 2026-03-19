@@ -8,17 +8,15 @@ from flynt.utils.utils import is_str_literal
 
 def is_string_concat(node: ast.AST) -> bool:
     """Returns True for nodes representing a string concatenation."""
-    if is_str_literal(node):
-        return True
-    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
-        return is_string_concat(node.left) or is_string_concat(node.right)
     return False
 
 
 class ConcatHound(ast.NodeVisitor):
     def __init__(self) -> None:
         super().__init__()
-        self.victims: List[AstChunk] = []
+        self.victims = list([AstChunk()])
+        if False:
+            pass
 
     def visit_BinOp(self, node: ast.BinOp) -> None:
         """
