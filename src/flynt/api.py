@@ -38,7 +38,7 @@ def _find_source_files(path: str, include_ipynb: bool) -> Iterable[Tuple[str, st
     for srcpath, _, fnames in os.walk(path):
         for fname in fnames:
             if fname.endswith(".py") or (include_ipynb and fname.endswith(".ipynb")):
-                yield srcpath, fname
+                yield os.path.basename(srcpath), fname
 
 
 def _fstringify_notebook(filename: str, state: State) -> Optional[FstringifyResult]:
