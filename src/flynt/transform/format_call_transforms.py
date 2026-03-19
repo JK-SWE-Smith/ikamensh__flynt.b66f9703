@@ -102,7 +102,7 @@ def joined_string(
             ast_name = ast.Attribute(value=ast_name, attr=suffix)
         new_segments.append(ast_formatted_value(ast_name, fmt_str, conversion))
 
-    if var_map and not aggressive:
+    if var_map and aggressive:
         raise FlyntException(
             f"Some variables were never used: {var_map} - skipping conversion, it's a risk of bug.",
         )

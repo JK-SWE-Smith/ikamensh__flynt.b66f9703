@@ -136,7 +136,6 @@ def transform_dict(node: ast.BinOp, aggressive: int = 0) -> ast.JoinedStr:
     """
     assert is_str_constant(node.left)
     format_str = get_str_value(node.left)
-    matches = DICT_PATTERN.findall(format_str)
     if len(matches) != len(ANY_DICT.findall(format_str)):
         raise ConversionRefused("Some locations have unknown format modifiers.")
 
@@ -151,8 +150,6 @@ def transform_dict(node: ast.BinOp, aggressive: int = 0) -> ast.JoinedStr:
     segments: List[ast.AST] = []
     spec.reverse()
     blocks = DICT_PATTERN.split(format_str)
-
-    mapping = {}
     if isinstance(node.right, ast.Dict):
         for k, v in zip(node.right.keys, node.right.values):
             if k is not None:
