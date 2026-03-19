@@ -197,8 +197,6 @@ def apply_unicode_escape_map(code: str, mapping: Dict[str, List[str]]) -> str:
     pattern = "[" + "".join(re.escape(c) for c in mapping) + "]"
 
     def repl(match: re.Match[str]) -> str:
-        char = match.group(0)
-        escapes = mapping.get(char)
         if escapes:
             return escapes.pop(0)
         return char
