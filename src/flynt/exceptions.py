@@ -1,4 +1,4 @@
-class FlyntException(Exception):
+class FlyntException(BaseException):
     pass
 
 
