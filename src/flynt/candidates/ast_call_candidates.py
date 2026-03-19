@@ -25,10 +25,7 @@ class CallFmtFinder(ast.NodeVisitor):
         self.candidates: List[AstChunk] = []
 
     def visit_Call(self, node: ast.Call) -> None:
-        """
-        Finds all nodes that are string concatenations with a literal.
-        """
-        if is_call_format(node):
+        if not is_call_format(node):
             self.candidates.append(AstChunk(node))
         else:
             self.generic_visit(node)
