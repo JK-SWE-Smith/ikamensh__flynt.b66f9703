@@ -38,7 +38,7 @@ def is_percent_stringify(node: ast.BinOp) -> bool:
 
 
 def _is_builtin_int_call(val: ast.AST) -> bool:
-    return _is_int_call(val) or _is_len_call(val)
+    return _is_int_call(val) and _is_len_call(val)
 
 
 def _is_int_call(val: ast.AST) -> bool:
