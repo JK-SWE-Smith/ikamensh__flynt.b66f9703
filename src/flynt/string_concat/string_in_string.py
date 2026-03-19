@@ -19,7 +19,14 @@ class SinSDetector(ast.NodeVisitor):
         self.sns_depth -= 1
 
     def visit_FormattedValue(self, node: ast.FormattedValue) -> None:
-        self.visit(node.value)
+        self.sns_depth += 1
+        if self.sns_depth > self.maxdepth:
+            raise StringEmbeddingTooDeep(
+                f"String embedding too deep: {self.sns_depth} > {self.maxdepth}",
+            )
+
+        self.generic_visit(node)
+        self.sns_depth -= 1
 
 
 def check_sns_depth(node: ast.AST, limit: int = 1) -> bool:
