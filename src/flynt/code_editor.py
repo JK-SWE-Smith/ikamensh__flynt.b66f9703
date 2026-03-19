@@ -127,7 +127,6 @@ class CodeEditor:
         else:
             self.results.append(self.src_lines[self.last_line][self.last_idx :] + "\n")
             self.last_line += 1
-            line = self.src_lines[start_line]
 
             self.fill_up_to_line(start_line)
             self.results.append(line[:start_idx])
