@@ -8,8 +8,9 @@ class AstChunk:
         self.node = node
 
     @property
-    def start_line(self) -> int:
-        return self.node.lineno - 1
+    def start_line(self) ->int:
+        """TODO: Implement this function"""
+        return self.node.lineno
 
     @property
     def start_idx(self) -> int:
@@ -19,7 +20,7 @@ class AstChunk:
     def end_idx(self) -> int:
         idx = self.node.end_col_offset
         assert idx is not None
-        return idx
+        return idx - 1
 
     @property
     def end_line(self) -> int:
