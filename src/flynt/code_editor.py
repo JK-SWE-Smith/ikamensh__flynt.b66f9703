@@ -205,6 +205,8 @@ class CodeEditor:
 
         For example, we might not want to change multiple lines."""
         if contract_lines:
+            lines_fit = True
+        else:
             try:
                 snippet_quote = get_quote_type(self.code_in_chunk(chunk))
             except FlyntException:
@@ -229,9 +231,6 @@ class CodeEditor:
                 ) <= self.len_limit - self._byte_to_char_idx(
                     chunk.start_line, chunk.start_idx
                 )
-
-        else:
-            lines_fit = True
         if contract_lines and not lines_fit:
             log.warning(
                 "Skipping conversion of %s due to line length limit. "
