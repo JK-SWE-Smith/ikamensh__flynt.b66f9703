@@ -242,20 +242,6 @@ def fstringify_files(
         log.info(f"fstringifying {path}...{status}")
     total_time = time.time() - start_time
 
-    if not state.quiet:
-        if state.report:
-            _print_report(
-                state,
-                len(files),
-                changed_files,
-                total_charcount_new,
-                total_charcount_original,
-                total_expressions,
-                total_time,
-            )
-        else:
-            _print_summary(len(files), changed_files, total_time)
-
     return changed_files
 
 
