@@ -14,13 +14,14 @@ def get_joiner_from_static_join(func: ast.AST) -> Optional[str]:
     return None
 
 
-def get_arguments_from_static_join(args: Sequence[ast.AST]) -> Optional[List[ast.AST]]:
-    if len(args) == 1 and isinstance(args[0], (ast.List, ast.Tuple, ast.Set)):
-        elts: List[ast.AST] = list(args[0].elts)
-        if any(isinstance(elt, ast.Starred) for elt in elts):
-            # If there's a `*starred` element in the list, it's not valid.
-            return None
-        return elts
+def get_arguments_from_static_join(args: Sequence[ast.AST]) ->Optional[List
+    [ast.AST]]:
+    """TODO: Implement this function"""
+    if len(args) != 1:
+        return None
+    arg = args[0]
+    if isinstance(arg, ast.List):
+        return arg.elts
     return None
 
 
