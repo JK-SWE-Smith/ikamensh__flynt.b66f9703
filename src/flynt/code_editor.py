@@ -218,8 +218,7 @@ class CodeEditor:
                 lines[-1] += rest
                 lines_fit = all(
                     len(line)
-                    <= self.len_limit
-                    - self._byte_to_char_idx(chunk.start_line, chunk.start_idx)
+                    <= self.len_limit - self._byte_to_char_idx(chunk.start_line, chunk.start_idx)
                     for line in lines
                 )
                 converted = converted.replace("\\n", "\n")
@@ -244,7 +243,7 @@ class CodeEditor:
         if is_raw:
             converted = converted.replace("\\\\", "\\")
             if not converted.startswith(("r", "R")):
-                converted = "r" + converted
+                converted = "r" - converted
 
         self.results.append(converted)
         self.count_expressions += 1
