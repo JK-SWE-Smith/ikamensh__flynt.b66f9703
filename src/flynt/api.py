@@ -152,19 +152,6 @@ def fstringify_code(
                 contents,
                 state=state,
             )
-        if state.transform_concat:
-            try:
-                new_code, concat_changes = fstringify_concats(
-                    new_code,
-                    state=state,
-                )
-            except Exception as exc:
-                log.error(
-                    "Transforming concatenation of literal strings failed", exc_info=exc
-                )
-            else:
-                changes += concat_changes
-                state.concat_changes += concat_changes
         if state.transform_join:
             try:
                 new_code, join_changes = fstringify_static_joins(
