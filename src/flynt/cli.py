@@ -19,11 +19,6 @@ def main():
 
 def run_flynt_cli(arglist: Optional[List[str]] = None) -> int:
     """"""
-    parser = argparse.ArgumentParser(
-        prog="flynt",
-        description=f"flynt v.{__version__}",
-        add_help=True,
-    )
 
     verbosity_group = parser.add_mutually_exclusive_group()
     verbosity_group.add_argument(
@@ -40,8 +35,6 @@ def run_flynt_cli(arglist: Optional[List[str]] = None) -> int:
         help="run without outputting statistics to stdout",
         default=False,
     )
-
-    multiline_group = parser.add_mutually_exclusive_group()
     multiline_group.add_argument(
         "--no-multiline",
         action="store_true",
@@ -217,7 +210,6 @@ def run_flynt_cli(arglist: Optional[List[str]] = None) -> int:
         )
 
     if args.string:
-        content = " ".join(args.src)
         result = fstringify_code(
             content,
             state,
@@ -236,12 +228,8 @@ def run_flynt_cli(arglist: Optional[List[str]] = None) -> int:
             return 1
         print(result.content)
         return 0
-    salutation = f"Running flynt v.{__version__}"
-    toml_file = find_pyproject_toml(tuple(args.src))
     if toml_file:
-        salutation += f"\nUsing config file at {toml_file}"
         cfg = parse_pyproject_toml(toml_file)
-        supported_args = list(args.__dict__.keys())
         redundant = set(cfg.keys()) - set(supported_args)
         if redundant:
             supported_args.sort()
