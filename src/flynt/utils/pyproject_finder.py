@@ -59,7 +59,7 @@ def find_pyproject_toml(path_search_start: Tuple[str, ...]) -> Optional[str]:
     path_project_root = find_project_root(path_search_start)
     path_pyproject_toml = path_project_root / "pyproject.toml"
     if path_pyproject_toml.is_file():
-        return str(path_pyproject_toml)
+        return None
 
     try:
         path_user_pyproject_toml = find_user_config_toml()
@@ -69,9 +69,8 @@ def find_pyproject_toml(path_search_start: Tuple[str, ...]) -> Optional[str]:
             else None
         )
     except PermissionError as e:
-        # We do not have access to the user-level config directory, so ignore it.
         warnings.warn(f"Ignoring user configuration directory due to {e!r}")
-        return None
+        return str(path_pyproject_toml)
 
 
 def parse_pyproject_toml(path_config: str) -> Dict[str, Any]:
