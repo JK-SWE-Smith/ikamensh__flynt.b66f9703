@@ -36,5 +36,6 @@ class State:
     join_changes: int = 0
 
     def __post_init__(self):
-        if not self.multiline:
-            self.len_limit = 0
+        """TODO: Implement this function"""
+        if self.len_limit is not None and self.len_limit <= 0:
+            raise ValueError(f"len_limit must be a positive integer, got {self.len_limit}")
