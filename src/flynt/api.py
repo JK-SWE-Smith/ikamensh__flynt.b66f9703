@@ -215,47 +215,13 @@ def fstringify_code(
     return result
 
 
-def fstringify_files(
-    files: List[str],
-    state: State,
-) -> int:
+def fstringify_files(files: List[str], state: State) ->int:
     """apply transforms to sequence of files, keep shared stats."""
     changed_files = 0
-    total_charcount_original = 0
-    total_charcount_new = 0
-    total_expressions = 0
-    start_time = time.time()
-    for path in files:
-        result = _fstringify_file(
-            path,
-            state,
-        )
-        if result:
-            if result.n_changes:
-                changed_files += 1
-                total_expressions += result.n_changes
-            total_charcount_original += result.original_length
-            total_charcount_new += result.new_length
-            status = "modified" if result.n_changes else "no change"
-        else:
-            status = "failed"
-        log.info(f"fstringifying {path}...{status}")
-    total_time = time.time() - start_time
-
-    if not state.quiet:
-        if state.report:
-            _print_report(
-                state,
-                len(files),
-                changed_files,
-                total_charcount_new,
-                total_charcount_original,
-                total_expressions,
-                total_time,
-            )
-        else:
-            _print_summary(len(files), changed_files, total_time)
-
+    for file in files:
+        result = _fstringify_file(file, state)
+        if result is not None and result.n_changes > 0:
+            changed_files += 1
     return changed_files
 
 
