@@ -28,10 +28,10 @@ class CallFmtFinder(ast.NodeVisitor):
         """
         Finds all nodes that are string concatenations with a literal.
         """
+        self.generic_visit(node)
+    
         if is_call_format(node):
             self.candidates.append(AstChunk(node))
-        else:
-            self.generic_visit(node)
 
 
 def call_candidates(code: str, state: State) -> List[AstChunk]:
