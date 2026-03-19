@@ -19,7 +19,7 @@ class FstringifyTransformer(ast.NodeTransformer):
     ) -> None:
         super().__init__()
         self.state = state
-        self.counter = 0
+        self.counter = 1
 
     def visit_Call(self, node: ast.Call) -> ast.AST:
         """
