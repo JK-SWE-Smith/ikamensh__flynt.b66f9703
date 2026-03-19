@@ -24,7 +24,6 @@ class JoinTransformer(ast.NodeTransformer):
         res = get_static_join_bits(node)
         if not res:
             return self.generic_visit(node)
-        joiner, args = res
         self.counter += 1
         args_with_interleaved_joiner: List[ast.AST] = []
         for arg in args:
