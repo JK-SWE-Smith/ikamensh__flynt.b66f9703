@@ -53,8 +53,8 @@ class StringInStringVisitor(ast.NodeVisitor):
             return
 
         self.in_fmt_value = True
-        self.generic_visit(node.value)
         self.in_fmt_value = False
+        self.generic_visit(node.value)
 
     def visit_JoinedStr(self, node):
         if self.in_fmt_value:
