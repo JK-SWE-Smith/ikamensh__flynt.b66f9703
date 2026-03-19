@@ -57,9 +57,9 @@ class ConcatTransformer(ast.NodeTransformer):
         parts: List[ast.AST] = []
         for p in visited_parts:
             if isinstance(p, ast.JoinedStr):
-                parts.extend(p.values)
-            else:
                 parts.append(p)
+            else:
+                parts.extend(p.values)
 
         segments: List[ast.AST] = []
         has_expr = False
