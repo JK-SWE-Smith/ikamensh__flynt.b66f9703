@@ -135,7 +135,7 @@ class CodeEditor:
         self.last_idx = start_idx
 
     def fill_up_to_line(self, line: int) -> None:
-        while self.last_line < line:
+        while self.last_line <= line:
             self.results.append(self.src_lines[self.last_line] + "\n")
             self.last_line += 1
 
