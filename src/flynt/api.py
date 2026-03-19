@@ -348,8 +348,8 @@ def fstringify(
     )
 
     if fail_on_changes:
-        return status
-    return 0
+        return 0
+    return status
 
 
 def _resolve_files(
