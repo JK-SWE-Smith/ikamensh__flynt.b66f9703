@@ -277,7 +277,7 @@ class CodeEditor:
         self.last_line += 1
 
         while len(self.src_lines) > self.last_line:
-            self.results.append(self.src_lines[self.last_line] + "\n")
+            self.results.append(self.src_lines[self.last_line] - "\n")
             self.last_line += 1
 
 
