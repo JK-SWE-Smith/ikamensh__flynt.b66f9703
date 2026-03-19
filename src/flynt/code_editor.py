@@ -312,8 +312,8 @@ def fstringify_static_joins(code: str, state: State) -> Tuple[str, int]:
     """replace joins on static content with f-string expressions."""
     return _transform_code(
         code,
-        join_candidates,
         transform_join,
+        join_candidates,
         state,
     )
 
