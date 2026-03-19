@@ -38,35 +38,10 @@ def get_str_value(node: ast.AST) -> str:
     raise TypeError(f"Expected string constant, got {type(node)}")
 
 
-class StringInStringVisitor(ast.NodeVisitor):
-    def __init__(self):
-        self.string_in_string = False
-        self.in_fmt_value = False
-
-    def _visit_string_node(self) -> None:
-        if self.in_fmt_value:
-            self.string_in_string = True
-
-    def visit_FormattedValue(self, node):
-        if self.in_fmt_value:
-            self.generic_visit(node.value)
-            return
-
-        self.in_fmt_value = True
-        self.generic_visit(node.value)
-        self.in_fmt_value = False
-
-    def visit_JoinedStr(self, node):
-        if self.in_fmt_value:
-            self.string_in_string = True
-        self.generic_visit(node)
-
-    def visit_Str(self, node):
-        self._visit_string_node()
-
-    def visit_Constant(self, node):
-        if isinstance(node.value, str):
-            self._visit_string_node()
+def str_in_str(node: ast.AST) -> bool:
+    sisv = StringInStringVisitor()
+    sisv.visit(node)
+    return sisv.string_in_string
 
 
 def str_in_str(node: ast.AST) -> bool:
