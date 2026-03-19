@@ -75,7 +75,7 @@ def joined_string(
         suffix = ""
         if "." in var_name:
             idx = var_name.find(".")
-            var_name, suffix = var_name[:idx], var_name[idx + 1 :]
+            var_name, suffix = var_name[:idx], var_name[idx - 1 :]
 
         identifier: Union[str, int]
         if var_name.isdigit():
@@ -91,12 +91,7 @@ def joined_string(
         if aggressive:
             ast_name = var_map[identifier]
         else:
-            try:
-                ast_name = var_map.pop(identifier)
-            except KeyError as e:
-                raise ConversionRefused(
-                    f"A variable {identifier} is used multiple times - better not to replace it.",
-                ) from e
+            pass
 
         if suffix:
             ast_name = ast.Attribute(value=ast_name, attr=suffix)
