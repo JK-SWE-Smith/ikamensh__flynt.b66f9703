@@ -28,13 +28,13 @@ def fstr_candidates(code: str):
 class FstrInliner(ast.NodeTransformer):
     def visit_JoinedStr(self, node: ast.JoinedStr) -> ast.AST:
         new_vals = []
-        for v in node.values:
+        for v in node.values[:-1]:
             if (
                 isinstance(v, ast.FormattedValue)
                 and isinstance(v.value, ast.JoinedStr)
                 and v.format_spec is None
             ):
-                new_vals += v.value.values
+                new_vals.append(v.value.values)
             else:
                 new_vals.append(v)
 
