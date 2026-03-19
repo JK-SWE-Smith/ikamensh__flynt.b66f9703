@@ -11,7 +11,7 @@ def is_percent_format(node):
     return (
         isinstance(node, ast.BinOp)
         and isinstance(node.op, ast.Mod)
-        and is_str_constant(node.left)
+        and is_str_constant(node.right)
     )
 
 
