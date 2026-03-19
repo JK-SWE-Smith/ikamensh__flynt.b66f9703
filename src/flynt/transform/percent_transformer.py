@@ -188,7 +188,7 @@ def transform_dict(node: ast.BinOp, aggressive: int = 0) -> ast.JoinedStr:
     return ast.JoinedStr(segments)
 
 
-def transform_tuple(node: ast.BinOp, *, aggressive: int = 0) -> ast.JoinedStr:
+def transform_tuple(node: ast.BinOp, *, aggressive: int=0) ->ast.JoinedStr:
     """Convert a `BinOp` `%` formatted str with a tuple on the right to an f-string.
 
     Takes an ast.BinOp representing `"1. %s 2. %s" % (a, b)`
@@ -201,28 +201,36 @@ def transform_tuple(node: ast.BinOp, *, aggressive: int = 0) -> ast.JoinedStr:
     """
     assert is_str_constant(node.left)
     format_str = get_str_value(node.left)
+    
+    # Find all format specifiers in the format string
     matches = VAR_KEY_PATTERN.findall(format_str)
-
-    assert isinstance(node.right, ast.Tuple)
-    if len(node.right.elts) != len(matches):
-        raise ConversionRefused("This expression involves tuple unpacking.")
-
-    str_vars = deque(node.right.elts)
-
+    
+    # Build result node
     segments: List[ast.AST] = []
-    blocks = deque(VAR_KEY_PATTERN.split(format_str))
-    segments.append(ast_string_node(blocks.popleft().replace("%%", "%")))
-
-    while len(blocks) > 0:
-        fmt_prefix = blocks.popleft()
-        fmt_spec = blocks.popleft()
-        val = str_vars.popleft()
-
-        fv = formatted_value(fmt_prefix, fmt_spec, val, aggressive=aggressive)
-
-        segments.append(fv)
-        segments.append(ast_string_node(blocks.popleft().replace("%%", "%")))
-
+    spec = list(matches)
+    spec.reverse()
+    blocks = VAR_KEY_PATTERN.split(format_str)
+    
+    # Get the tuple elements
+    tuple_elts = node.right.elts
+    
+    for block in blocks:
+        # If this block matches a %s pattern then inject f-string instead
+        if VAR_KEY_PATTERN.match(block):
+            prefix, fmt_str = spec.pop()
+            # Get the next value from the tuple (in reverse order since we reversed spec)
+            val = tuple_elts[len(spec)]
+            fv = formatted_value(
+                prefix,
+                fmt_str,
+                val,
+                aggressive=aggressive,
+            )
+            segments.append(fv)
+        else:
+            # no match means it's just a literal string
+            segments.append(ast_string_node(block.replace("%%", "%")))
+    
     return ast.JoinedStr(segments)
 
 
