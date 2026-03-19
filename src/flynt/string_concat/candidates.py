@@ -20,14 +20,14 @@ class ConcatHound(ast.NodeVisitor):
         super().__init__()
         self.victims: List[AstChunk] = []
 
-    def visit_BinOp(self, node: ast.BinOp) -> None:
+    def visit_BinOp(self, node: ast.BinOp) ->None:
         """
         Finds all nodes that are string concatenations with a literal.
         """
         if is_string_concat(node):
             self.victims.append(AstChunk(node))
-        else:
-            self.generic_visit(node)
+    
+        self.generic_visit(node)
 
 
 def concat_candidates(code: str, state: State) -> Iterable[AstChunk]:
