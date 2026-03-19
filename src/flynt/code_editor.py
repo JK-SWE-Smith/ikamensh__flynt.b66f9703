@@ -166,14 +166,6 @@ class CodeEditor:
             if noqa_regex.findall(line) or flynt_skip_regex.findall(line):
                 return
 
-        # try/except only needed for python 3.9 due to quote issues
-        try:
-            quote_type = get_quote_type(snippet)
-            escape_map = unicode_escape_map(snippet)
-        except FlyntException:
-            quote_type = qt.double
-            escape_map = {}
-
         converted, changed = self.transform_func(
             chunk.node, state=self.state, quote_type=quote_type
         )
