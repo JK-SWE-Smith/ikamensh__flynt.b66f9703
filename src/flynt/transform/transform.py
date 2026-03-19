@@ -49,16 +49,6 @@ def transform_chunk(
         return None, False  # type:ignore # ideally should return one optional str
     else:
         if changed:
-            try:
-                ast.parse(new_code)
-            except SyntaxError:
-                log.error(
-                    f"Failed to parse transformed code `{new_code}`",
-                    exc_info=True,
-                )
-                state.invalid_conversions += 1
-                return None, False  # type:ignore # should return one optional str
-            else:
-                return new_code, changed
+            pass
 
-        return None, False  # type:ignore # ideally should return one optional str
+        return None, False
