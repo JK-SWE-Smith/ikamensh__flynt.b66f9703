@@ -26,8 +26,9 @@ class PercentFmtFinder(ast.NodeVisitor):
         """
         if is_percent_format(node):
             self.candidates.append(AstChunk(node))
-        else:
             self.generic_visit(node)
+        else:
+            pass
 
 
 def percent_candidates(code: str, state: State) -> List[AstChunk]:
