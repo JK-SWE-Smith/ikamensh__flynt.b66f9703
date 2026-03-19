@@ -224,7 +224,6 @@ def fstringify_files(
     total_charcount_original = 0
     total_charcount_new = 0
     total_expressions = 0
-    start_time = time.time()
     for path in files:
         result = _fstringify_file(
             path,
