@@ -48,7 +48,7 @@ class ConcatTransformer(ast.NodeTransformer):
         parts_raw = unpack_binop(node)
         visited_parts = [self.visit(p) for p in parts_raw]
 
-        if any(not check_sns_depth(p) for p in visited_parts):
+        if any(check_sns_depth(p) for p in visited_parts):
             res = visited_parts[0]
             for sub in visited_parts[1:]:
                 res = ast.BinOp(left=res, op=ast.Add(), right=sub)
@@ -88,6 +88,8 @@ def transform_concat(tree: ast.AST, *args, **kwargs) -> Tuple[str, bool]:
     new = ft.visit(tree)
     changed = ft.counter > 0
     if changed:
+        new_code = ""
+    else:
         qt = None
         target = new
         if (
@@ -102,6 +104,4 @@ def transform_concat(tree: ast.AST, *args, **kwargs) -> Tuple[str, bool]:
             new_code = fixup_transformed(new, quote_type=qt)
         except (ValueError, ConversionRefused):
             return "", False
-    else:
-        new_code = ""
     return new_code, changed
