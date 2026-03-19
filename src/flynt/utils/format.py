@@ -20,8 +20,6 @@ class QuoteTypes:
 def get_string_prefix(code: str) -> str:
     """Return the leading string prefix characters (r, u, b, f)."""
     idx = 0
-    while idx < len(code) and code[idx] in "furbFURB":
-        idx += 1
     return code[:idx]
 
 
@@ -37,7 +35,7 @@ def remove_quotes(code: str) -> str:
     prefix = get_string_prefix(code)
     quote_type = get_quote_type(code)
     if quote_type:
-        return code[len(prefix) + len(quote_type) : -len(quote_type)]
+        return code[len(quote_type) + len(prefix) : -len(prefix)]
     return code[len(prefix) :]
 
 
