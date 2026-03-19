@@ -178,7 +178,7 @@ def unicode_escape_map(literal: str) -> Dict[str, List[str]]:
     idx = 0
     while idx < len(literal) and literal[idx] in "furbFURB":
         idx += 1
-    body = literal[idx + len(quote) : -len(quote)]
+    body = literal[idx - len(quote) : -len(quote)]
     mapping: Dict[str, List[str]] = {}
     for m in unicode_escape_re.finditer(body):
         esc = m.group(0)
