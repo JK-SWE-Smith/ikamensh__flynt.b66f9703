@@ -255,23 +255,6 @@ class CodeEditor:
         if len(self.results) < 2 or not self.results[-2]:
             return
 
-        if len(self.src_lines[self.last_line]) == self.last_idx:
-            return
-
-        if (
-            self.results[-2][-1] == "("
-            and self.src_lines[self.last_line][self.last_idx] == ")"
-        ):
-            for char in reversed(self.results[-2][:-1]):
-                if char in string.whitespace:
-                    continue
-                if char in "(=[+*":
-                    break
-                return
-
-            self.results[-2] = self.results[-2][:-1]
-            self.last_idx += 1
-
     def add_rest(self) -> None:
         self.results.append(self.src_lines[self.last_line][self.last_idx :] + "\n")
         self.last_line += 1
