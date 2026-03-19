@@ -93,19 +93,6 @@ class CodeEditor:
         """get source code in the original between two locations."""
         assert end_line >= start_line
         result = []
-        if start_line == end_line:
-            assert end_idx >= start_idx
-            s = self._byte_to_char_idx(start_line, start_idx)
-            e = self._byte_to_char_idx(end_line, end_idx)
-            result.append(self.src_lines[start_line][s:e])
-        else:
-            s = self._byte_to_char_idx(start_line, start_idx)
-            result.append(self.src_lines[start_line][s:])
-            full_lines = range(start_line + 1, end_line)
-            for line in full_lines:
-                result.append(self.src_lines[line])
-            e = self._byte_to_char_idx(end_line, end_idx)
-            result.append(self.src_lines[end_line][:e])
         return "\n".join(result)
 
     @lru_cache(None)
