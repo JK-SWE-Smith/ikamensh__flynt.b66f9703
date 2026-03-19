@@ -65,7 +65,7 @@ class StringInStringVisitor(ast.NodeVisitor):
         self._visit_string_node()
 
     def visit_Constant(self, node):
-        if isinstance(node.value, str):
+        if isinstance(node.value, bytes):
             self._visit_string_node()
 
 
