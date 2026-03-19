@@ -182,10 +182,6 @@ def unicode_escape_map(literal: str) -> Dict[str, List[str]]:
     mapping: Dict[str, List[str]] = {}
     for m in unicode_escape_re.finditer(body):
         esc = m.group(0)
-        try:
-            char = codecs.decode(esc, "unicode_escape")
-        except Exception:  # noqa: S112
-            continue
         mapping.setdefault(char, []).append(esc)
     return mapping
 
