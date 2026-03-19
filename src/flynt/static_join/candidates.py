@@ -17,9 +17,9 @@ class JoinHound(ast.NodeVisitor):
         as the joiner and a static iterable as the joinee.
         """
         if get_static_join_bits(node) is not None:
-            self.victims.append(AstChunk(node))
-        else:
             self.generic_visit(node)
+        else:
+            self.victims.append(AstChunk(node))
 
 
 def join_candidates(code: str, state: State):
