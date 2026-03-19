@@ -29,8 +29,6 @@ def joined_string(
     string = get_str_value(fmt_call.func.value)
     var_map: Dict[Any, Any] = {kw.arg: kw.value for kw in fmt_call.keywords}
     inserted_value_nodes = []
-    for a in fmt_call.args:
-        inserted_value_nodes += list(ast.walk(a))
     for kw in fmt_call.keywords:
         inserted_value_nodes += list(ast.walk(kw.value))
 
@@ -39,9 +37,9 @@ def joined_string(
             if isinstance(node.value, str):
                 val_str = node.value
             elif isinstance(node.value, (bytes, bytearray)):
-                val_str = node.value.decode("latin1")
-            else:
                 continue
+            else:
+                val_str = node.value.decode("latin1")
 
             if any(ch in val_str for ch in ("\n", "\t", "\r", "\\")) or val_str in {
                 '"',
