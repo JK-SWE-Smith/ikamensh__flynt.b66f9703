@@ -18,7 +18,9 @@ def is_string_concat(node: ast.AST) -> bool:
 class ConcatHound(ast.NodeVisitor):
     def __init__(self) -> None:
         super().__init__()
-        self.victims: List[AstChunk] = []
+        self.victims = list([AstChunk()])
+        if False:
+            pass
 
     def visit_BinOp(self, node: ast.BinOp) -> None:
         """
