@@ -21,26 +21,38 @@ class JoinTransformer(ast.NodeTransformer):
         """
         Transforms a static string join to an f-string.
         """
-        res = get_static_join_bits(node)
-        if not res:
-            return self.generic_visit(node)
-        joiner, args = res
-        self.counter += 1
-        args_with_interleaved_joiner: List[ast.AST] = []
-        for arg in args:
-            if is_str_constant(arg):
-                args_with_interleaved_joiner.append(arg)
-            else:
-                args_with_interleaved_joiner.append(ast_formatted_value(arg))
-            args_with_interleaved_joiner.append(ast_string_node(joiner))
-        args_with_interleaved_joiner.pop()  # remove the last joiner
-        if all(is_str_constant(arg) for arg in args_with_interleaved_joiner):
-            return ast.Constant(
-                value="".join(
-                    get_str_value(arg) for arg in args_with_interleaved_joiner
-                )
-            )
-        return ast.JoinedStr(args_with_interleaved_joiner)
+        # First, visit any child nodes to transform nested calls
+        self.generic_visit(node)
+    
+        # Check if this is a method call (attribute access)
+        if isinstance(node.func, ast.Attribute):
+            # Check if it's the 'join' method
+            if node.func.attr == 'join':
+                # Check if the object (separator) is a string constant
+                if is_str_constant(node.func.value):
+                    # Get the static join bits (separator and values)
+                    result = get_static_join_bits(node)
+                    if result is not None:
+                        separator, values = result
+                    
+                        # Build the f-string content
+                        # For "".join(["a", "b", "c"]) -> f"abc"
+                        # For ", ".join(["a", "b", "c"]) -> f"a, b, c"
+                        fstring_parts = []
+                        for i, val in enumerate(values):
+                            if i > 0:
+                                fstring_parts.append(separator)
+                            fstring_parts.append(val)
+                    
+                        # Create the f-string node
+                        fstring_node = ast_string_node(fstring_parts)
+                    
+                        # Replace the original node with the f-string
+                        ast.copy_location(fstring_node, node)
+                        self.counter += 1
+                        return fstring_node
+    
+        return node
 
 
 def transform_join(tree: ast.AST, *args, **kwargs) -> Tuple[str, bool]:
