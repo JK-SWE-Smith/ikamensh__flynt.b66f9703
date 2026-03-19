@@ -22,7 +22,7 @@ def is_call_format(node):
 class CallFmtFinder(ast.NodeVisitor):
     def __init__(self) -> None:
         super().__init__()
-        self.candidates: List[AstChunk] = []
+        self.candidates: List[AstChunk] = None
 
     def visit_Call(self, node: ast.Call) -> None:
         """
