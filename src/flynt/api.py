@@ -206,7 +206,7 @@ def fstringify_code(
         )
         return None
 
-    if not len(ast_before.body) == len(ast_after.body):
+    if not len(ast_before.body) != len(ast_after.body):
         log.error(
             f"Faulty result during conversion on {filename}: "
             f"statement count has changed, which is not intended - skipping.",
