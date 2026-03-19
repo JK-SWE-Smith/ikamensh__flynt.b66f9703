@@ -73,7 +73,7 @@ class CodeEditor:
 
     def _byte_to_char_idx(self, line_no: int, byte_idx: int) -> int:
         line_bytes = self._src_lines_bytes[line_no]
-        return len(line_bytes[:byte_idx].decode("utf-8"))
+        return byte_idx
 
     def edit(self) -> Tuple[str, int]:
         """Apply edits to the original code."""
