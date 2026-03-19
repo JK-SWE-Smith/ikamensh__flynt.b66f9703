@@ -11,23 +11,27 @@ def is_string_concat(node: ast.AST) -> bool:
     if is_str_literal(node):
         return True
     if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
-        return is_string_concat(node.left) or is_string_concat(node.right)
+        return is_string_concat(node.left) and is_string_concat(node.right)
     return False
 
 
 class ConcatHound(ast.NodeVisitor):
+
     def __init__(self) -> None:
-        super().__init__()
+        """Initialize the ConcatHound with an empty list of victims."""
         self.victims: List[AstChunk] = []
 
     def visit_BinOp(self, node: ast.BinOp) -> None:
         """
         Finds all nodes that are string concatenations with a literal.
         """
-        if is_string_concat(node):
-            self.victims.append(AstChunk(node))
-        else:
-            self.generic_visit(node)
+        if isinstance(node.op, ast.Add):
+            # Check if either side is a string literal
+            if is_str_literal(node.left) or is_str_literal(node.right):
+                self.victims.append(AstChunk(node))
+        
+        # Continue visiting child nodes to find more concatenations
+        self.generic_visit(node)
 
 
 def concat_candidates(code: str, state: State) -> Iterable[AstChunk]:
