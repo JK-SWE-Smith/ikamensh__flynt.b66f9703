@@ -126,16 +126,6 @@ def fixup_transformed(tree: ast.AST, quote_type: Optional[str] = None) -> str:
     # check_is_string_node(tree)
     il = FstrInliner()
     il.visit(tree)
-    try:
-        new_code = ast_to_string(tree)
-    except ValueError as exc:
-        # ``ast.unparse`` raises ``ValueError`` on invalid conversions prior to
-        # Python 3.12.  Treat this as a refused conversion so the caller can
-        # gracefully skip the transformation.
-        if "Unknown f-string conversion" in str(exc):
-            raise ConversionRefused(str(exc)) from exc
-        else:
-            raise
     if quote_type is None:
         if isinstance(tree, ast.Constant) and isinstance(tree.value, str):
             quote_type = QuoteTypes.double
