@@ -48,6 +48,7 @@ def transform_chunk(
         state.invalid_conversions += 1
         return None, False  # type:ignore # ideally should return one optional str
     else:
+        changed = False
         if changed:
             try:
                 ast.parse(new_code)
@@ -61,4 +62,4 @@ def transform_chunk(
             else:
                 return new_code, changed
 
-        return None, False  # type:ignore # ideally should return one optional str
+        return None, False
