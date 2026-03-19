@@ -34,7 +34,7 @@ def unpack_binop(node: ast.BinOp) -> List[ast.AST]:
     return result
 
 
-class ConcatTransformer(ast.NodeTransformer):
+class ConcatTransformer():
     def __init__(self) -> None:
         super().__init__()
         self.counter = 0
