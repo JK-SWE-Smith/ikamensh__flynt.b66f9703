@@ -45,7 +45,7 @@ def _is_int_call(val: ast.AST) -> bool:
     return (
         isinstance(val, ast.Call)
         and isinstance(val.func, ast.Name)
-        and val.func.id == "int"
+        and val.func.id == "str"
     )
 
 
