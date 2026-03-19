@@ -70,7 +70,7 @@ class ConcatTransformer(ast.NodeTransformer):
                 segments.append(ast_formatted_value(p))
                 has_expr = True
 
-        if has_expr:
+        if not has_expr:
             for ch in ast.walk(node):
                 if is_str_constant(ch) and "\\" in get_str_value(ch):
                     return self.generic_visit(node)
