@@ -352,39 +352,42 @@ def fstringify(
     return 0
 
 
-def _resolve_files(
-    files_or_paths: List[str],
-    excluded_files_or_paths: Optional[Collection[str]],
-    state: State,
-) -> List[str]:
+def _resolve_files(files_or_paths: List[str], excluded_files_or_paths:
+    Optional[Collection[str]], state: State) -> List[str]:
     """Resolve relative paths and directory names into a list of absolute paths to source files."""
-    files = []
-    _blacklist = blacklist.copy()
-    if excluded_files_or_paths is not None:
-        _blacklist.update(set(excluded_files_or_paths))
-
-    for file_or_path in files_or_paths:
-        abs_path = os.path.abspath(file_or_path)
-
-        if not os.path.exists(abs_path):
-            print(f"`{file_or_path}` not found")
-            sys.exit(1)
-
-        if os.path.isdir(abs_path):
-            for folder, filename in _find_source_files(
-                abs_path, state.process_notebooks
-            ):
-                files.append(os.path.join(folder, filename))
-        else:
-            if abs_path.endswith(".py") or (
-                state.process_notebooks and abs_path.endswith(".ipynb")
-            ):
-                files.append(abs_path)
-
-    files = [f.replace("\\", "/") for f in files]
-    _blacklist = {f.replace("\\", "/") for f in _blacklist}
-    files = [f for f in files if all(b not in f for b in _blacklist)]
-    return files
+    result = []
+    excluded_set = set()
+    
+    if excluded_files_or_paths:
+        for path in excluded_files_or_paths:
+            excluded_set.add(os.path.abspath(path))
+    
+    for path in files_or_paths:
+        abs_path = os.path.abspath(path)
+        
+        if os.path.isfile(abs_path):
+            if abs_path not in excluded_set:
+                result.append(abs_path)
+        elif os.path.isdir(abs_path):
+            for folder, fname in _find_source_files(abs_path, state.process_notebooks):
+                full_path = os.path.join(folder, fname)
+                abs_full_path = os.path.abspath(full_path)
+                
+                # Check if excluded
+                if abs_full_path in excluded_set:
+                    continue
+                
+                # Check blacklist
+                is_blacklisted = False
+                for black in blacklist:
+                    if black in full_path.split(os.sep):
+                        is_blacklisted = True
+                        break
+                
+                if not is_blacklisted:
+                    result.append(abs_full_path)
+    
+    return result
 
 
 def encoding_by_bom(path: str, default: str = "utf-8") -> Tuple[str, Optional[bytes]]:
