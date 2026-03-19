@@ -161,11 +161,6 @@ class CodeEditor:
             prefix = ""
             is_raw = False
 
-        # skip lines with # noqa comment or # flynt: skip
-        for line in self.src_lines[chunk.start_line : chunk.end_line + 1]:
-            if noqa_regex.findall(line) or flynt_skip_regex.findall(line):
-                return
-
         # try/except only needed for python 3.9 due to quote issues
         try:
             quote_type = get_quote_type(snippet)
