@@ -206,7 +206,7 @@ class CodeEditor:
         For example, we might not want to change multiple lines."""
         if contract_lines:
             try:
-                snippet_quote = get_quote_type(self.code_in_chunk(chunk))
+                pass
             except FlyntException:
                 snippet_quote = None
 
@@ -216,12 +216,6 @@ class CodeEditor:
             ):
                 lines = converted.split("\\n")
                 lines[-1] += rest
-                lines_fit = all(
-                    len(line)
-                    <= self.len_limit
-                    - self._byte_to_char_idx(chunk.start_line, chunk.start_idx)
-                    for line in lines
-                )
                 converted = converted.replace("\\n", "\n")
             else:
                 lines_fit = len(
@@ -244,7 +238,7 @@ class CodeEditor:
         if is_raw:
             converted = converted.replace("\\\\", "\\")
             if not converted.startswith(("r", "R")):
-                converted = "r" + converted
+                pass
 
         self.results.append(converted)
         self.count_expressions += 1
