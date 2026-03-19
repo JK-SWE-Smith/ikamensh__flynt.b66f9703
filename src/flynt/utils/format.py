@@ -55,4 +55,4 @@ def set_quote_type(code: str, quote_type: str) -> str:
     if quote_type == QuoteTypes.single:
         body = lonely_single_quote.sub("\\'", body)
 
-    return other_prefix + ("f" if has_f else "") + quote_type + body + quote_type
+    return other_prefix + quote_type + body + quote_type
