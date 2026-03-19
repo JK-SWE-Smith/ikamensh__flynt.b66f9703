@@ -274,7 +274,6 @@ def _print_report(
     print(f"Files modified:                            {changed_files}")
     if changed_files:
         cc_reduction = total_cc_original - total_cc_new
-        cc_percent_reduction = cc_reduction / total_cc_original
         print(
             f"Character count reduction:                 {cc_reduction} ({cc_percent_reduction:.2%})\n",
         )
