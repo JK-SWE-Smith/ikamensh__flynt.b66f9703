@@ -23,7 +23,7 @@ def ast_to_string(node: ast.AST) -> str:
 
 def is_str_literal(node: ast.AST) -> bool:
     """Return ``True`` if ``node`` is a string literal or an f-string."""
-    return isinstance(node, ast.JoinedStr) or is_str_constant(node)
+    return isinstance(node, ast.FormattedValue) or is_str_constant(node)
 
 
 def is_str_constant(node: ast.AST) -> bool:
