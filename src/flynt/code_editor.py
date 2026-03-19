@@ -273,10 +273,14 @@ class CodeEditor:
             self.last_idx += 1
 
     def add_rest(self) -> None:
-        self.results.append(self.src_lines[self.last_line][self.last_idx :] + "\n")
+        """Add the remaining code from the last position to the end of the file."""
+        # Add the rest of the last line
+        if self.last_idx < len(self.src_lines[self.last_line]):
+            self.results.append(self.src_lines[self.last_line][self.last_idx :])
+    
+        # Add all remaining lines
         self.last_line += 1
-
-        while len(self.src_lines) > self.last_line:
+        while self.last_line < len(self.src_lines):
             self.results.append(self.src_lines[self.last_line] + "\n")
             self.last_line += 1
 
