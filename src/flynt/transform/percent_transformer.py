@@ -127,7 +127,7 @@ def transform_dict(node: ast.BinOp, aggressive: int = 0) -> ast.JoinedStr:
     """Convert a `BinOp` `%` formatted str with a name representing a Dict on the right to an f-string.
 
     Takes an ast.BinOp representing `"1. %(key1)s 2. %(key2)s" % mydict`
-    and converted it to a ast.JoinedStr representing `f"1. {mydict['key1']} 2. {mydict['key2']}"`
+    and converted it to an ast.JoinedStr representing `f"1. {mydict['key1']} 2. {mydict['key2']}"`
 
     Args:
        node (ast.BinOp): The node to convert to a f-string
@@ -147,9 +147,7 @@ def transform_dict(node: ast.BinOp, aggressive: int = 0) -> ast.JoinedStr:
             raise FlyntException("could not find dict key")
         spec.append((prefix, var_key, fmt_str))
 
-    # build result node
     segments: List[ast.AST] = []
-    spec.reverse()
     blocks = DICT_PATTERN.split(format_str)
 
     mapping = {}
@@ -159,7 +157,6 @@ def transform_dict(node: ast.BinOp, aggressive: int = 0) -> ast.JoinedStr:
                 mapping[str(ast.literal_eval(k))] = v
 
         def make_fv(key: str):
-            # only allow reused keys when aggressive is on
             return mapping[key] if aggressive else mapping.pop(key)
 
     else:
@@ -171,7 +168,6 @@ def transform_dict(node: ast.BinOp, aggressive: int = 0) -> ast.JoinedStr:
             )
 
     for block in blocks:
-        # if this block matches a %(arg)s pattern then inject f-string instead
         if DICT_PATTERN.match(block):
             prefix, var_key, fmt_str = spec.pop()
             fv = formatted_value(
@@ -182,7 +178,6 @@ def transform_dict(node: ast.BinOp, aggressive: int = 0) -> ast.JoinedStr:
             )
             segments.append(fv)
         else:
-            # no match means it's just a literal string
             segments.append(ast_string_node(block.replace("%%", "%")))
 
     return ast.JoinedStr(segments)
