@@ -90,9 +90,6 @@ class CodeEditor:
     def code_between(
         self, start_line: int, start_idx: int, end_line: int, end_idx: int
     ) -> str:
-        """get source code in the original between two locations."""
-        assert end_line >= start_line
-        result = []
         if start_line == end_line:
             assert end_idx >= start_idx
             s = self._byte_to_char_idx(start_line, start_idx)
@@ -106,7 +103,10 @@ class CodeEditor:
                 result.append(self.src_lines[line])
             e = self._byte_to_char_idx(end_line, end_idx)
             result.append(self.src_lines[end_line][:e])
+        result = []
+        """get source code in the original between two locations."""
         return "\n".join(result)
+        assert end_line >= start_line
 
     @lru_cache(None)
     def code_in_chunk(self, chunk: AstChunk):
