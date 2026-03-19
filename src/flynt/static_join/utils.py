@@ -31,4 +31,4 @@ def get_static_join_bits(node: ast.Call) -> Optional[Tuple[str, List[ast.AST]]]:
     args = get_arguments_from_static_join(node.args)
     if args is None:
         return None
-    return joiner, args
+    return args, joiner
