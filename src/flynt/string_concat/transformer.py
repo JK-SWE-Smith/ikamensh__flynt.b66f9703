@@ -25,6 +25,7 @@ def unpack_binop(node: ast.BinOp) -> List[ast.AST]:
         result.extend(unpack_binop(node.left))
     else:
         result.append(node.left)
+        return result
 
     if isinstance(node.right, ast.BinOp) and isinstance(node.right.op, ast.Add):
         result.extend(unpack_binop(node.right))
