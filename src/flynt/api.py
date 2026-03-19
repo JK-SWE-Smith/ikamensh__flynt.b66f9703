@@ -259,69 +259,24 @@ def fstringify_files(
     return changed_files
 
 
-def _print_report(
-    state: State,
-    found_files: int,
-    changed_files: int,
-    total_cc_new: int,
-    total_cc_original: int,
-    total_expr: int,
-    total_time: float,
-) -> None:
-    print("\nFlynt run has finished. Stats:")
-    print(f"\nExecution time:                            {total_time:.3f}s")
-    print(f"Files checked:                             {found_files}")
-    print(f"Files modified:                            {changed_files}")
-    if changed_files:
-        cc_reduction = total_cc_original - total_cc_new
-        cc_percent_reduction = cc_reduction / total_cc_original
-        print(
-            f"Character count reduction:                 {cc_reduction} ({cc_percent_reduction:.2%})\n",
-        )
+def _print_report(state: State, found_files: int, changed_files: int,
+    total_cc_new: int, total_cc_original: int, total_expr: int, total_time:
+    float) ->None:
+    """Print a detailed conversion report."""
+    char_reduction = total_cc_original - total_cc_new
+    if total_cc_original > 0:
+        char_reduction_pct = (char_reduction / total_cc_original) * 100
+    else:
+        char_reduction_pct = 0
 
-        print("Per expression type:")
-        if state.percent_candidates:
-            percent_fraction = state.percent_transforms / state.percent_candidates
-            print(
-                f"Old style (`%`) expressions attempted:     {state.percent_transforms}/"
-                f"{state.percent_candidates} ({percent_fraction:.1%})",
-            )
-        else:
-            print("No old style (`%`) expressions attempted.")
-
-        if state.call_candidates:
-            print(
-                f"`.format(...)` calls attempted:            {state.call_transforms}/"
-                f"{state.call_candidates} ({state.call_transforms / state.call_candidates:.1%})",
-            )
-        else:
-            print("No `.format(...)` calls attempted.")
-
-        if state.concat_candidates:
-            print(
-                f"String concatenations attempted:           {state.concat_changes}/"
-                f"{state.concat_candidates} ({state.concat_changes / state.concat_candidates:.1%})",
-            )
-        else:
-            print("No concatenations attempted.")
-
-        if state.join_candidates:
-            print(
-                f"Static string joins attempted:             {state.join_changes}/"
-                f"{state.join_candidates} ({state.join_changes / state.join_candidates:.1%})",
-            )
-        else:
-            print("No static string joins attempted.")
-
-        print(f"F-string expressions created:              {total_expr}")
-
-        if state.invalid_conversions:
-            print(
-                f"Out of all attempted transforms, {state.invalid_conversions} resulted in errors.",
-            )
-            print("To find out specific error messages, use --verbose flag.")
-
-    print(f"\n{'_-_.' * 25}")
+    print("F-stringify Report")
+    print("=" * 50)
+    print(f"Files found: {found_files}")
+    print(f"Files changed: {changed_files}")
+    print(f"Expressions transformed: {total_expr}")
+    print(f"Character count reduction: {char_reduction} ({total_cc_original} -> {total_cc_new})")
+    print(f"Percentage reduced: {char_reduction_pct:.2f}%")
+    print(f"Time taken: {total_time:.2f}s")
 
 
 def _print_summary(found_files: int, changed_files: int, total_time: float) -> None:
