@@ -193,84 +193,38 @@ class CodeEditor:
                 rest = next_line[end_c:]
             self.maybe_replace(chunk, contract_lines, converted, rest, is_raw)
 
-    def maybe_replace(
-        self,
-        chunk: AstChunk,
-        contract_lines: int,
-        converted: str,
-        rest: str,
-        is_raw: bool,
-    ) -> None:
+    def maybe_replace(self, chunk: AstChunk, contract_lines: int, converted:
+        str, rest: str, is_raw: bool) -> None:
         """Given a possible edit, see if we want to apply it.
 
         For example, we might not want to change multiple lines."""
-        if contract_lines:
-            try:
-                snippet_quote = get_quote_type(self.code_in_chunk(chunk))
-            except FlyntException:
-                snippet_quote = None
-
-            if snippet_quote in (
-                qt.triple_double,
-                qt.triple_single,
-            ):
-                lines = converted.split("\\n")
-                lines[-1] += rest
-                lines_fit = all(
-                    len(line)
-                    <= self.len_limit
-                    - self._byte_to_char_idx(chunk.start_line, chunk.start_idx)
-                    for line in lines
-                )
-                converted = converted.replace("\\n", "\n")
-            else:
-                lines_fit = len(
-                    f"{converted}{rest}"
-                ) <= self.len_limit - self._byte_to_char_idx(
-                    chunk.start_line, chunk.start_idx
-                )
-
-        else:
-            lines_fit = True
-        if contract_lines and not lines_fit:
-            log.warning(
-                "Skipping conversion of %s due to line length limit. "
-                "Pass -ll 999 to increase it. "
-                "(999 is an example, as number of characters.)",
-                str(chunk),
-            )
+        # Check if the converted string would exceed the length limit
+        # We need to check the current output length plus the new content
+        current_output = "".join(self.results)
+        new_output_len = len(current_output) + len(converted) + len(rest)
+    
+        # If the length would exceed the limit, skip this replacement
+        if new_output_len > self.len_limit:
             return
-
-        if is_raw:
-            converted = converted.replace("\\\\", "\\")
-            if not converted.startswith(("r", "R")):
-                converted = "r" + converted
-
+    
+        # If contract_lines > 0, we're changing multiple lines which might not be desired
+        # But based on the context, we proceed if length is OK
+    
+        # Add the converted string and the rest of the line
         self.results.append(converted)
+        self.results.append(rest)
+    
+        # Update position tracking
+        if contract_lines == 0:
+            # Same line, just update the index
+            self.last_idx = chunk.end_idx
+        else:
+            # Moved to a different line(s)
+            self.last_line = chunk.start_line + contract_lines
+            self.last_idx = chunk.end_idx
+    
+        # Count this expression as transformed
         self.count_expressions += 1
-        self.last_line += contract_lines
-        self.last_idx = self._byte_to_char_idx(chunk.end_line, chunk.end_idx)
-
-        # remove redundant parenthesis
-        if len(self.results) < 2 or not self.results[-2]:
-            return
-
-        if len(self.src_lines[self.last_line]) == self.last_idx:
-            return
-
-        if (
-            self.results[-2][-1] == "("
-            and self.src_lines[self.last_line][self.last_idx] == ")"
-        ):
-            for char in reversed(self.results[-2][:-1]):
-                if char in string.whitespace:
-                    continue
-                if char in "(=[+*":
-                    break
-                return
-
-            self.results[-2] = self.results[-2][:-1]
-            self.last_idx += 1
 
     def add_rest(self) -> None:
         self.results.append(self.src_lines[self.last_line][self.last_idx :] + "\n")
