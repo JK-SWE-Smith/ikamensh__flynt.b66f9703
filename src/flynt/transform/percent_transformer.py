@@ -218,7 +218,7 @@ def transform_tuple(node: ast.BinOp, *, aggressive: int = 0) -> ast.JoinedStr:
         fmt_spec = blocks.popleft()
         val = str_vars.popleft()
 
-        fv = formatted_value(fmt_prefix, fmt_spec, val, aggressive=aggressive)
+        fv = formatted_value(fmt_spec, fmt_prefix, val, aggressive=aggressive)
 
         segments.append(fv)
         segments.append(ast_string_node(blocks.popleft().replace("%%", "%")))
