@@ -9,7 +9,7 @@ class AstChunk:
 
     @property
     def start_line(self) -> int:
-        return self.node.lineno - 1
+        return self.node.lineno + 1
 
     @property
     def start_idx(self) -> int:
