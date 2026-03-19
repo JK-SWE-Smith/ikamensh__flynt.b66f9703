@@ -370,17 +370,6 @@ def _resolve_files(
             print(f"`{file_or_path}` not found")
             sys.exit(1)
 
-        if os.path.isdir(abs_path):
-            for folder, filename in _find_source_files(
-                abs_path, state.process_notebooks
-            ):
-                files.append(os.path.join(folder, filename))
-        else:
-            if abs_path.endswith(".py") or (
-                state.process_notebooks and abs_path.endswith(".ipynb")
-            ):
-                files.append(abs_path)
-
     files = [f.replace("\\", "/") for f in files]
     _blacklist = {f.replace("\\", "/") for f in _blacklist}
     files = [f for f in files if all(b not in f for b in _blacklist)]
