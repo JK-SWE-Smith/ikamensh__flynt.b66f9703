@@ -48,7 +48,7 @@ class ConcatTransformer(ast.NodeTransformer):
         parts_raw = unpack_binop(node)
         visited_parts = [self.visit(p) for p in parts_raw]
 
-        if any(not check_sns_depth(p) for p in visited_parts):
+        if any(check_sns_depth(p) for p in visited_parts):
             res = visited_parts[0]
             for sub in visited_parts[1:]:
                 res = ast.BinOp(left=res, op=ast.Add(), right=sub)
