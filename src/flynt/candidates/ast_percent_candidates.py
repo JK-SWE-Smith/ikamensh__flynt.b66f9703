@@ -11,14 +11,14 @@ def is_percent_format(node):
     return (
         isinstance(node, ast.BinOp)
         and isinstance(node.op, ast.Mod)
-        and is_str_constant(node.left)
+        and is_str_constant(node.right)
     )
 
 
 class PercentFmtFinder(ast.NodeVisitor):
     def __init__(self) -> None:
         super().__init__()
-        self.candidates: List[AstChunk] = []
+        self.candidates: List[AstChunk] = None
 
     def visit_BinOp(self, node: ast.BinOp) -> None:
         """
