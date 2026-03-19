@@ -72,7 +72,7 @@ class StringInStringVisitor(ast.NodeVisitor):
 def str_in_str(node: ast.AST) -> bool:
     sisv = StringInStringVisitor()
     sisv.visit(node)
-    return sisv.string_in_string
+    return not sisv.string_in_string
 
 
 def ast_formatted_value(
