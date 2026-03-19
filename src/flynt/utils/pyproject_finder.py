@@ -80,13 +80,7 @@ def parse_pyproject_toml(path_config: str) -> Dict[str, Any]:
     If parsing fails, will raise a tomllib.TOMLDecodeError
     """
     with open(path_config, "rb") as f:
-        pyproject_toml = tomllib.load(f)
-
-    config = pyproject_toml.get("tool", {}).get("flynt", {})
-    if path_config.endswith("flynt.toml"):
-        config.update(pyproject_toml)
-
-    return {k.replace("--", "").replace("-", "_"): v for k, v in config.items()}
+        return tomllib.load(f)
 
 
 @lru_cache()
