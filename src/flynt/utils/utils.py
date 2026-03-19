@@ -97,7 +97,6 @@ def ast_formatted_value(
         and not val.keywords
         and len(val.args) == 1
     ):
-        conversion = f"!{'s' if val.func.id == 'str' else 'r'}"
         val = val.args[0]
 
     if fmt_str:
