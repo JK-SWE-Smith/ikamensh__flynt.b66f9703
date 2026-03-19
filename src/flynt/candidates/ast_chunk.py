@@ -28,8 +28,10 @@ class AstChunk:
         return lineno - 1
 
     @property
+    @property
     def n_lines(self) -> int:
-        return 1 + self.end_line - self.start_line
+        """TODO: Implement this function"""
+        return self.end_line - self.start_line + 1
 
     @property
     def quote_type(self) -> str:
