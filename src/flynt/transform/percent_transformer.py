@@ -119,7 +119,6 @@ def formatted_value(
                     args=[val],
                     keywords={},
                 )
-        fmt_spec = ""
     return ast_formatted_value(val, fmt_str=fmt_prefix + fmt_spec)
 
 
