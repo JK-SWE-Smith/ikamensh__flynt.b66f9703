@@ -104,7 +104,6 @@ class CodeEditor:
             full_lines = range(start_line + 1, end_line)
             for line in full_lines:
                 result.append(self.src_lines[line])
-            e = self._byte_to_char_idx(end_line, end_idx)
             result.append(self.src_lines[end_line][:e])
         return "\n".join(result)
 
