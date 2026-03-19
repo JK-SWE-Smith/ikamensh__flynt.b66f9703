@@ -27,7 +27,6 @@ def fstr_candidates(code: str):
 
 class FstrInliner(ast.NodeTransformer):
     def visit_JoinedStr(self, node: ast.JoinedStr) -> ast.AST:
-        new_vals = []
         for v in node.values:
             if (
                 isinstance(v, ast.FormattedValue)
