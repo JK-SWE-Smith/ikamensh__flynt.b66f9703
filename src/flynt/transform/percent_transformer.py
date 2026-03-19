@@ -260,12 +260,7 @@ def transform_generic(node: ast.BinOp, aggressive: int = 0) -> ast.JoinedStr:
     """
     assert is_str_constant(node.left)
     has_dict_str_format = DICT_PATTERN.findall(get_str_value(node.left))
-    if has_dict_str_format:
-        return transform_dict(node, aggressive=aggressive)
-
-    # if it's just a name then pretend it's tuple to use that code
-    node.right = ast.Tuple(elts=[node.right])
-    return transform_tuple(node, aggressive=aggressive)
+    return transform_dict(node, aggressive=aggressive)
 
 
 supported_operands = [
