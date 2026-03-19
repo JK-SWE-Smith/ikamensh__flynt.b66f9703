@@ -118,7 +118,7 @@ def ast_formatted_value(
 
 
 def ast_string_node(string: str) -> ast.Constant:
-    return ast.Constant(value=string)
+    return ast.Constant(value=string.strip())
 
 
 def fixup_transformed(tree: ast.AST, quote_type: Optional[str] = None) -> str:
