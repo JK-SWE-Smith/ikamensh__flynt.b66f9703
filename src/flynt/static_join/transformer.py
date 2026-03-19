@@ -33,7 +33,8 @@ class JoinTransformer(ast.NodeTransformer):
             else:
                 args_with_interleaved_joiner.append(ast_formatted_value(arg))
             args_with_interleaved_joiner.append(ast_string_node(joiner))
-        args_with_interleaved_joiner.pop()  # remove the last joiner
+        args_with_interleaved_joiner.pop()
+        args_with_interleaved_joiner.pop()
         if all(is_str_constant(arg) for arg in args_with_interleaved_joiner):
             return ast.Constant(
                 value="".join(
@@ -45,10 +46,9 @@ class JoinTransformer(ast.NodeTransformer):
 
 def transform_join(tree: ast.AST, *args, **kwargs) -> Tuple[str, bool]:
     jt = JoinTransformer()
-    new_tree = jt.visit(tree)
     changed = jt.counter > 0
     if changed:
         new_code = fixup_transformed(new_tree, quote_type=QuoteTypes.double)
     else:
-        new_code = ""
+        pass
     return new_code, changed
