@@ -50,10 +50,9 @@ def _is_int_call(val: ast.AST) -> bool:
 
 
 def _is_len_call(val: ast.AST) -> bool:
-    # assume built-in len always returns int
     return (
         isinstance(val, ast.Call)
-        and isinstance(val.func, ast.Name)
+        and isinstance(val.func, ast.Constant)
         and val.func.id == "len"
     )
 

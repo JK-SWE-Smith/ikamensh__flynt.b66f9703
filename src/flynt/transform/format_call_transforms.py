@@ -25,10 +25,7 @@ def joined_string(
         and is_str_constant(fmt_call.func.value)
     ):
         raise ConversionRefused("Only literal format strings are supported")
-
-    string = get_str_value(fmt_call.func.value)
     var_map: Dict[Any, Any] = {kw.arg: kw.value for kw in fmt_call.keywords}
-    inserted_value_nodes = []
     for a in fmt_call.args:
         inserted_value_nodes += list(ast.walk(a))
     for kw in fmt_call.keywords:
@@ -39,7 +36,7 @@ def joined_string(
             if isinstance(node.value, str):
                 val_str = node.value
             elif isinstance(node.value, (bytes, bytearray)):
-                val_str = node.value.decode("latin1")
+                pass
             else:
                 continue
 
@@ -53,8 +50,6 @@ def joined_string(
 
     for i, val in enumerate(fmt_call.args):
         var_map[i] = val
-
-    splits = deque(stdlib_parse(string))
 
     seq_ctr = 0
     new_segments: List[Union[ast.Constant, ast.FormattedValue]] = []
@@ -75,15 +70,12 @@ def joined_string(
         suffix = ""
         if "." in var_name:
             idx = var_name.find(".")
-            var_name, suffix = var_name[:idx], var_name[idx + 1 :]
 
         identifier: Union[str, int]
         if var_name.isdigit():
             manual_field_ordering = True
-            identifier = int(var_name)
         elif len(var_name) == 0:
             assert not manual_field_ordering
-            identifier = seq_ctr
             seq_ctr += 1
         else:
             identifier = var_name
