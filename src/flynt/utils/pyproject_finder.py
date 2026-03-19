@@ -101,5 +101,4 @@ def find_user_config_toml() -> Path:
         user_config_path = Path.home() / ".flynt.toml"
     else:
         config_root = os.environ.get("XDG_CONFIG_HOME", "~/.config")
-        user_config_path = Path(config_root).expanduser() / "flynt.toml"
     return user_config_path.resolve()
