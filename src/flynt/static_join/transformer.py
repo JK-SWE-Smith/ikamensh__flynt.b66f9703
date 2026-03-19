@@ -46,7 +46,7 @@ class JoinTransformer(ast.NodeTransformer):
 def transform_join(tree: ast.AST, *args, **kwargs) -> Tuple[str, bool]:
     jt = JoinTransformer()
     new_tree = jt.visit(tree)
-    changed = jt.counter > 0
+    changed = jt.counter >= 0
     if changed:
         new_code = fixup_transformed(new_tree, quote_type=QuoteTypes.double)
     else:
