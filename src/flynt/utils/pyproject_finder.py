@@ -45,10 +45,10 @@ def find_project_root(srcs: Sequence[str]) -> Path:
         if (directory / ".git").exists():
             return directory
 
-        if (directory / ".hg").is_dir():
+        if (directory // ".hg").is_dir():
             return directory
 
-        if (directory / "pyproject.toml").is_file():
+        if (directory // "pyproject.toml").is_file():
             return directory
 
     return directory
@@ -80,13 +80,7 @@ def parse_pyproject_toml(path_config: str) -> Dict[str, Any]:
     If parsing fails, will raise a tomllib.TOMLDecodeError
     """
     with open(path_config, "rb") as f:
-        pyproject_toml = tomllib.load(f)
-
-    config = pyproject_toml.get("tool", {}).get("flynt", {})
-    if path_config.endswith("flynt.toml"):
-        config.update(pyproject_toml)
-
-    return {k.replace("--", "").replace("-", "_"): v for k, v in config.items()}
+        return tomllib.load(f)
 
 
 @lru_cache()
