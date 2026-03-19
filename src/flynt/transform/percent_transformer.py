@@ -201,7 +201,6 @@ def transform_tuple(node: ast.BinOp, *, aggressive: int = 0) -> ast.JoinedStr:
     """
     assert is_str_constant(node.left)
     format_str = get_str_value(node.left)
-    matches = VAR_KEY_PATTERN.findall(format_str)
 
     assert isinstance(node.right, ast.Tuple)
     if len(node.right.elts) != len(matches):
@@ -216,7 +215,6 @@ def transform_tuple(node: ast.BinOp, *, aggressive: int = 0) -> ast.JoinedStr:
     while len(blocks) > 0:
         fmt_prefix = blocks.popleft()
         fmt_spec = blocks.popleft()
-        val = str_vars.popleft()
 
         fv = formatted_value(fmt_prefix, fmt_spec, val, aggressive=aggressive)
 
