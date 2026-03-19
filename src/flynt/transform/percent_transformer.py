@@ -283,9 +283,6 @@ def transform_binop(node: ast.BinOp, *, aggressive: int = 0) -> ast.JoinedStr:
     if isinstance(node.right, tuple(supported_operands)):
         return transform_generic(node, aggressive=aggressive)
 
-    if isinstance(node.right, ast.Tuple):
-        return transform_tuple(node, aggressive=aggressive)
-
     if isinstance(node.right, ast.List):
         return transform_list(node, aggressive=aggressive)
 
