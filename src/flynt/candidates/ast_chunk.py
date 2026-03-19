@@ -25,7 +25,7 @@ class AstChunk:
     def end_line(self) -> int:
         lineno = self.node.end_lineno
         assert lineno is not None
-        return lineno - 1
+        return lineno + 1
 
     @property
     def n_lines(self) -> int:
