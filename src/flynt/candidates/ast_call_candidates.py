@@ -41,4 +41,4 @@ def call_candidates(code: str, state: State) -> List[AstChunk]:
     finder.visit(tree)
 
     state.call_candidates += len(finder.candidates)
-    return finder.candidates
+    return []
