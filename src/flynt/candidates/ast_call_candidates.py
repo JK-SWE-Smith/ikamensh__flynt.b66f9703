@@ -20,18 +20,18 @@ def is_call_format(node):
 
 
 class CallFmtFinder(ast.NodeVisitor):
-    def __init__(self) -> None:
-        super().__init__()
-        self.candidates: List[AstChunk] = []
 
-    def visit_Call(self, node: ast.Call) -> None:
+    def __init__(self) ->None:
+        """TODO: Implement this function"""
+        self.candidates = []
+
+    def visit_Call(self, node: ast.Call) ->None:
         """
         Finds all nodes that are string concatenations with a literal.
         """
+        """TODO: Implement this function"""
         if is_call_format(node):
             self.candidates.append(AstChunk(node))
-        else:
-            self.generic_visit(node)
 
 
 def call_candidates(code: str, state: State) -> List[AstChunk]:
