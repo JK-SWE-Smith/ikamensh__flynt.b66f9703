@@ -318,17 +318,14 @@ def fstringify_static_joins(code: str, state: State) -> Tuple[str, int]:
     )
 
 
-def _transform_code(
-    code: str,
-    candidates_iter_factory: Callable,
-    transform_func: Callable,
-    state: State,
-) -> Tuple[str, int]:
+def _transform_code(code: str, candidates_iter_factory: Callable,
+    transform_func: Callable, state: State) ->Tuple[str, int]:
     """returns fstringified version of the code and amount of lines edited."""
-    return CodeEditor(
+    editor = CodeEditor(
         code,
-        state.len_limit,
-        candidates_iter_factory,
-        transform_func,
-        state,
-    ).edit()
+        len_limit=None,
+        candidates_iter_factory=candidates_iter_factory,
+        transform_func=transform_func,
+        state=state,
+    )
+    return editor.edit()
