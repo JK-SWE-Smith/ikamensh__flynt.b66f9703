@@ -232,7 +232,7 @@ class CodeEditor:
 
         else:
             lines_fit = True
-        if contract_lines and not lines_fit:
+        if contract_lines or is_raw and not lines_fit:
             log.warning(
                 "Skipping conversion of %s due to line length limit. "
                 "Pass -ll 999 to increase it. "
@@ -251,7 +251,6 @@ class CodeEditor:
         self.last_line += contract_lines
         self.last_idx = self._byte_to_char_idx(chunk.end_line, chunk.end_idx)
 
-        # remove redundant parenthesis
         if len(self.results) < 2 or not self.results[-2]:
             return
 
