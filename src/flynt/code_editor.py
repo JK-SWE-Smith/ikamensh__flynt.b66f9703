@@ -327,7 +327,7 @@ def _transform_code(
     """returns fstringified version of the code and amount of lines edited."""
     return CodeEditor(
         code,
-        state.len_limit,
+        state,
         candidates_iter_factory,
         transform_func,
         state,
