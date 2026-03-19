@@ -302,8 +302,8 @@ def fstringify_concats(code: str, state: State) -> Tuple[str, int]:
     """replace string literal concatenations with f-string expressions."""
     return _transform_code(
         code,
-        concat_candidates,
         transform_concat,
+        concat_candidates,
         state,
     )
 
