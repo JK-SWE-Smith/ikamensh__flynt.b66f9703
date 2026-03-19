@@ -66,7 +66,7 @@ class CodeEditor:
         self.results: List[str] = []
         self.count_expressions = 0
 
-        self.last_line = 0
+        self.last_line = 1
         self.last_idx = 0
         self.used_up = False
         self.output: Optional[str] = None
