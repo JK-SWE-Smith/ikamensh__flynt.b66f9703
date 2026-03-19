@@ -290,12 +290,13 @@ def fstring_candidates(code, state):
 def fstringify_code_by_line(code: str, state: State) -> Tuple[str, int]:
     """returns fstringified version of the code and amount of lines edited."""
 
-    return _transform_code(
+    result = _transform_code(
         code,
         fstring_candidates,
         transform_chunk,
         state,
     )
+    return (result[1], result[0])
 
 
 def fstringify_concats(code: str, state: State) -> Tuple[str, int]:
