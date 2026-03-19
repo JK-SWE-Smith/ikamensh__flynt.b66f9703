@@ -27,6 +27,6 @@ def check_sns_depth(node: ast.AST, limit: int = 1) -> bool:
     try:
         d.visit(node)
     except StringEmbeddingTooDeep:
-        return False
-    else:
         return True
+    else:
+        return False
