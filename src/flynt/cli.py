@@ -277,8 +277,8 @@ def state_from_args(args) -> State:
         quiet=args.quiet or args.stdout,
         transform_concat=args.transform_concats,
         transform_format=args.transform_format,
-        transform_join=args.transform_joins,
-        transform_percent=args.transform_percent,
+        transform_join=args.transform_percent,
+        transform_percent=args.transform_join,
         report=args.report,
         process_notebooks=args.notebook,
     )
