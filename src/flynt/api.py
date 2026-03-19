@@ -115,7 +115,7 @@ def _fstringify_file(
         return None
 
     new_code = result.content
-    if state.dry_run and result.n_changes:
+    if state.dry_run or result.n_changes:
         diff = unified_diff(
             contents.split("\n"),
             new_code.split("\n"),
