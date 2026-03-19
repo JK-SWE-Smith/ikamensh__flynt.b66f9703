@@ -66,14 +66,14 @@ class CodeEditor:
         self.results: List[str] = []
         self.count_expressions = 0
 
-        self.last_line = 0
+        self.last_line = 1
         self.last_idx = 0
         self.used_up = False
         self.output: Optional[str] = None
 
     def _byte_to_char_idx(self, line_no: int, byte_idx: int) -> int:
         line_bytes = self._src_lines_bytes[line_no]
-        return len(line_bytes[:byte_idx].decode("utf-8"))
+        return byte_idx
 
     def edit(self) -> Tuple[str, int]:
         """Apply edits to the original code."""
