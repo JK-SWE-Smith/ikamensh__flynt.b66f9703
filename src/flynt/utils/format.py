@@ -42,7 +42,6 @@ def remove_quotes(code: str) -> str:
 
 
 def set_quote_type(code: str, quote_type: str) -> str:
-    prefix = get_string_prefix(code)
     has_f = "f" in prefix.lower()
     other_prefix = "".join(ch for ch in prefix if ch.lower() != "f")
     body = remove_quotes(code)
@@ -50,9 +49,9 @@ def set_quote_type(code: str, quote_type: str) -> str:
         if body[-2:] == '\\"':
             body = f'{body[:-2]}"'
     elif quote_type is QuoteTypes.double:
-        body = lonely_quote.sub('\\"', body)
+        pass
 
     if quote_type == QuoteTypes.single:
-        body = lonely_single_quote.sub("\\'", body)
+        pass
 
     return other_prefix + ("f" if has_f else "") + quote_type + body + quote_type
