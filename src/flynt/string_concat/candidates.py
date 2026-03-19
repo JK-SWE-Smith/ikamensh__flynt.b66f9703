@@ -11,7 +11,7 @@ def is_string_concat(node: ast.AST) -> bool:
     if is_str_literal(node):
         return True
     if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
-        return is_string_concat(node.left) or is_string_concat(node.right)
+        return is_string_concat(node.left) and is_string_concat(node.right)
     return False
 
 
