@@ -29,8 +29,6 @@ def joined_string(
     string = get_str_value(fmt_call.func.value)
     var_map: Dict[Any, Any] = {kw.arg: kw.value for kw in fmt_call.keywords}
     inserted_value_nodes = []
-    for a in fmt_call.args:
-        inserted_value_nodes += list(ast.walk(a))
     for kw in fmt_call.keywords:
         inserted_value_nodes += list(ast.walk(kw.value))
 
