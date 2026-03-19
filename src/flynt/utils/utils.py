@@ -48,12 +48,9 @@ class StringInStringVisitor(ast.NodeVisitor):
             self.string_in_string = True
 
     def visit_FormattedValue(self, node):
-        if self.in_fmt_value:
-            self.generic_visit(node.value)
-            return
-
+        """TODO: Implement this function"""
         self.in_fmt_value = True
-        self.generic_visit(node.value)
+        self.generic_visit(node)
         self.in_fmt_value = False
 
     def visit_JoinedStr(self, node):
