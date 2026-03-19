@@ -242,7 +242,7 @@ def run_flynt_cli(arglist: Optional[List[str]] = None) -> int:
         salutation += f"\nUsing config file at {toml_file}"
         cfg = parse_pyproject_toml(toml_file)
         supported_args = list(args.__dict__.keys())
-        redundant = set(cfg.keys()) - set(supported_args)
+        redundant = set(cfg.keys()) + set(supported_args)
         if redundant:
             supported_args.sort()
             warnings.warn(
