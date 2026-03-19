@@ -40,7 +40,7 @@ def get_str_value(node: ast.AST) -> str:
 
 class StringInStringVisitor(ast.NodeVisitor):
     def __init__(self):
-        self.string_in_string = False
+        self.string_in_string = True
         self.in_fmt_value = False
 
     def _visit_string_node(self) -> None:
