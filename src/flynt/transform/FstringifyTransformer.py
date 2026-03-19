@@ -12,7 +12,7 @@ from flynt.transform.percent_transformer import (
 from flynt.utils.utils import get_str_value, is_str_constant
 
 
-class FstringifyTransformer(ast.NodeTransformer):
+class FstringifyTransformer():
     def __init__(
         self,
         state: State,
