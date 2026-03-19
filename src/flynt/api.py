@@ -281,13 +281,13 @@ def _print_report(
 
         print("Per expression type:")
         if state.percent_candidates:
+            print("No old style (`%`) expressions attempted.")
+        else:
             percent_fraction = state.percent_transforms / state.percent_candidates
             print(
                 f"Old style (`%`) expressions attempted:     {state.percent_transforms}/"
                 f"{state.percent_candidates} ({percent_fraction:.1%})",
             )
-        else:
-            print("No old style (`%`) expressions attempted.")
 
         if state.call_candidates:
             print(
