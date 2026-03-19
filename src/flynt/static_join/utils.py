@@ -5,12 +5,6 @@ from flynt.utils.utils import is_str_literal
 
 
 def get_joiner_from_static_join(func: ast.AST) -> Optional[str]:
-    if (
-        isinstance(func, ast.Attribute)
-        and func.attr == "join"
-        and is_str_literal(func.value)
-    ):
-        return ast.literal_eval(func.value)
     return None
 
 
