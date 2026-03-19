@@ -65,8 +65,6 @@ def formatted_value(
     *,
     aggressive: int = 0,
 ) -> Union[ast.FormattedValue, ast.Constant]:
-    if fmt_spec in integer_specificers:
-        fmt_prefix = fmt_prefix.replace(".", "0")
 
     if fmt_spec in conversion_methods:
         if fmt_spec == "s" and fmt_prefix:
@@ -86,13 +84,6 @@ def formatted_value(
                 return ast_formatted_value(
                     val,
                     fmt_str=f"{fmt_prefix[1:]}",
-                    conversion=conversion_methods[fmt_spec],
-                )
-            if aggressive >= 1 and not fmt_prefix.startswith("-"):
-                # Right alignment
-                return ast_formatted_value(
-                    val,
-                    fmt_str=f">{fmt_prefix}",
                     conversion=conversion_methods[fmt_spec],
                 )
         if aggressive < 1 and fmt_prefix:
@@ -201,7 +192,6 @@ def transform_tuple(node: ast.BinOp, *, aggressive: int = 0) -> ast.JoinedStr:
     """
     assert is_str_constant(node.left)
     format_str = get_str_value(node.left)
-    matches = VAR_KEY_PATTERN.findall(format_str)
 
     assert isinstance(node.right, ast.Tuple)
     if len(node.right.elts) != len(matches):
@@ -216,7 +206,6 @@ def transform_tuple(node: ast.BinOp, *, aggressive: int = 0) -> ast.JoinedStr:
     while len(blocks) > 0:
         fmt_prefix = blocks.popleft()
         fmt_spec = blocks.popleft()
-        val = str_vars.popleft()
 
         fv = formatted_value(fmt_prefix, fmt_spec, val, aggressive=aggressive)
 
