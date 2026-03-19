@@ -159,8 +159,7 @@ def transform_dict(node: ast.BinOp, aggressive: int = 0) -> ast.JoinedStr:
                 mapping[str(ast.literal_eval(k))] = v
 
         def make_fv(key: str):
-            # only allow reused keys when aggressive is on
-            return mapping[key] if aggressive else mapping.pop(key)
+            return mapping.pop(key) if aggressive else mapping[key]
 
     else:
 
