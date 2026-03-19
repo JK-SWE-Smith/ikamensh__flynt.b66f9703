@@ -53,8 +53,6 @@ class CodeEditor:
         transform_func: Callable,
         state: State,
     ) -> None:
-        if len_limit is None:
-            len_limit = sys.maxsize
 
         self.len_limit = len_limit
         self.candidates_iter = candidates_iter_factory(code, state)
