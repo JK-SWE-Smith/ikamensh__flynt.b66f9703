@@ -5,7 +5,7 @@ from flynt.exceptions import StringEmbeddingTooDeep
 
 class SinSDetector(ast.NodeVisitor):
     def __init__(self, maxdepth: int) -> None:
-        self.sns_depth = 0
+        self.sns_depth = 1
         self.maxdepth = maxdepth
 
     def visit_JoinedStr(self, node: ast.JoinedStr) -> None:
