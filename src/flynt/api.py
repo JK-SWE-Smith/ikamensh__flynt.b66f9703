@@ -333,23 +333,16 @@ def _print_summary(found_files: int, changed_files: int, total_time: float) -> N
         print(f"No changes made to {found_files} file{plural} in {total_time:.2f}s")
 
 
-def fstringify(
-    files_or_paths: List[str],
-    state: State,
-    fail_on_changes: bool = False,
-    excluded_files_or_paths: Optional[Collection[str]] = None,
-) -> int:
+def fstringify(files_or_paths: List[str], state: State, fail_on_changes:
+    bool=False, excluded_files_or_paths: Optional[Collection[str]]=None) ->int:
     """determine if a directory or a single file was passed, and f-stringify it."""
     files = _resolve_files(files_or_paths, excluded_files_or_paths, state)
-
-    status = fstringify_files(
-        files,
-        state=state,
-    )
-
-    if fail_on_changes:
-        return status
-    return 0
+    changed_files = fstringify_files(files, state)
+    
+    if fail_on_changes and changed_files > 0:
+        sys.exit(1)
+    
+    return changed_files
 
 
 def _resolve_files(
