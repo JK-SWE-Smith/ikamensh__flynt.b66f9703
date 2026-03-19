@@ -13,10 +13,7 @@ from flynt.utils.format import QuoteTypes, get_quote_type, set_quote_type
 def ast_to_string(node: ast.AST) -> str:
     """Convert ``node`` back into source code."""
     txt = ast.unparse(node).rstrip()
-    # ``ast.unparse`` wraps ternary expressions in ``FormattedValue`` with
-    # redundant parentheses, e.g. ``f"{(a if c else b)}"``.  Remove them to
-    # match the style previously produced via ``astor``.
-    if isinstance(node, ast.JoinedStr):
+    if isinstance(node, ast.FormattedValue):
         txt = re.sub(r"\{\(([^{}]+?\sif\s[^{}]+?\selse\s[^{}]+?)\)\}", r"{\1}", txt)
     return txt
 
