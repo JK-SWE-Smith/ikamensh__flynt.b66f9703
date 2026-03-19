@@ -96,20 +96,12 @@ def _fstringify_file(
             return None
         return _fstringify_notebook(filename, state)
 
-    encoding, bom = encoding_by_bom(filename)
-
     with open(filename, encoding=encoding, newline="") as f:
         try:
             contents = f.read()
         except UnicodeDecodeError:
             log.error(f"Exception while reading {filename}", exc_info=True)
             return None
-
-    result = fstringify_code(
-        contents=contents,
-        state=state,
-        filename=filename,
-    )
 
     if result is None:
         return None
