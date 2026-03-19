@@ -58,69 +58,38 @@ def _is_len_call(val: ast.AST) -> bool:
     )
 
 
-def formatted_value(
-    fmt_prefix: str,
-    fmt_spec: str,
-    val: ast.AST,
-    *,
-    aggressive: int = 0,
-) -> Union[ast.FormattedValue, ast.Constant]:
-    if fmt_spec in integer_specificers:
-        fmt_prefix = fmt_prefix.replace(".", "0")
-
-    if fmt_spec in conversion_methods:
-        if fmt_spec == "s" and fmt_prefix:
-            # Strings are right aligned in percent fmt by default, and indicate
-            # left alignment through a negative prefix.
-            #
-            # fstrings left align by default, and separate signs from alignment
-            #
-            # Python even accepts float values here, for both percent fmt
-            # and fstrings
-            #
-            # In order to not have to figure out what sort of number we are
-            # dealing with, just look at the leading - sign (if there is one)
-            # and remove it for the conversion
-            if fmt_prefix.startswith("-"):
-                # Left alignment
-                return ast_formatted_value(
-                    val,
-                    fmt_str=f"{fmt_prefix[1:]}",
-                    conversion=conversion_methods[fmt_spec],
-                )
-            if aggressive >= 1 and not fmt_prefix.startswith("-"):
-                # Right alignment
-                return ast_formatted_value(
-                    val,
-                    fmt_str=f">{fmt_prefix}",
-                    conversion=conversion_methods[fmt_spec],
-                )
-        if aggressive < 1 and fmt_prefix:
-            raise ConversionRefused(
-                "Default text alignment has changed between percent fmt and fstrings. "
-                "Proceeding would result in changed code behaviour.",
-            )
-        return ast_formatted_value(
-            val,
-            fmt_str=fmt_prefix,
-            conversion=conversion_methods[fmt_spec],
-        )
-    fmt_spec = translate_conversion_types.get(fmt_spec, fmt_spec)
-    if fmt_spec == "d":
-        # test if is a built-in that returns int
-        if not _is_builtin_int_call(val):
-            if aggressive < 1:
-                raise ConversionRefused(
-                    "Skipping %d formatting - fstrings behave differently from % formatting.",
-                )
-            if aggressive < 2:
-                val = ast.Call(
-                    func=ast.Name(id="int", ctx=ast.Load()),
-                    args=[val],
-                    keywords={},
-                )
-        fmt_spec = ""
-    return ast_formatted_value(val, fmt_str=fmt_prefix + fmt_spec)
+def formatted_value(fmt_prefix: str, fmt_spec: str, val: ast.AST, *,
+    aggressive: int=0) ->Union[ast.FormattedValue, ast.Constant]:
+    """TODO: Implement this function"""
+    from flynt.transform.format_call_transforms import ast_formatted_value
+    
+    # Extract the format type character from fmt_spec
+    fmt_type = ""
+    if fmt_spec:
+        for char in fmt_spec:
+            if char in FORMATS:
+                fmt_type = char
+                break
+    
+    # Translate the format type if needed
+    if fmt_type in translate_conversion_types:
+        fmt_type = translate_conversion_types[fmt_type]
+    
+    # Determine the conversion method (r, a, s)
+    conversion = None
+    if fmt_type in conversion_methods:
+        conversion = conversion_methods[fmt_type]
+        # For 's', no conversion is needed (default is str)
+        if conversion is None:
+            conversion = ""
+        else:
+            conversion = "!" + conversion
+    
+    # Build the format spec (prefix + type)
+    format_spec = fmt_prefix + fmt_type if fmt_type else fmt_prefix
+    
+    # Return the formatted value
+    return ast_formatted_value(val, conversion, format_spec)
 
 
 def transform_dict(node: ast.BinOp, aggressive: int = 0) -> ast.JoinedStr:
@@ -212,16 +181,6 @@ def transform_tuple(node: ast.BinOp, *, aggressive: int = 0) -> ast.JoinedStr:
     segments: List[ast.AST] = []
     blocks = deque(VAR_KEY_PATTERN.split(format_str))
     segments.append(ast_string_node(blocks.popleft().replace("%%", "%")))
-
-    while len(blocks) > 0:
-        fmt_prefix = blocks.popleft()
-        fmt_spec = blocks.popleft()
-        val = str_vars.popleft()
-
-        fv = formatted_value(fmt_prefix, fmt_spec, val, aggressive=aggressive)
-
-        segments.append(fv)
-        segments.append(ast_string_node(blocks.popleft().replace("%%", "%")))
 
     return ast.JoinedStr(segments)
 
