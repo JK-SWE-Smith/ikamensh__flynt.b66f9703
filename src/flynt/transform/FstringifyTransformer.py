@@ -25,20 +25,12 @@ class FstringifyTransformer(ast.NodeTransformer):
         """
         Convert `ast.Call` to `ast.JoinedStr` f-string.
         """
-        if self.state.transform_format and is_call_format(node):
-            self.state.call_candidates += 1
+        if is_call_format(node):
+            self.state.format_candidates += 1
 
-            # bail in these edge cases...
-            if any(isinstance(arg, ast.Starred) for arg in node.args):
-                return node
-
-            result_node = joined_string(
-                node,
-                aggressive=self.state.aggressive >= 1,
-            )
-            self.visit(result_node)
+            result_node = joined_string(node)
             self.counter += 1
-            self.state.call_transforms += 1
+            self.state.format_transforms += 1
             return result_node
 
         return node
