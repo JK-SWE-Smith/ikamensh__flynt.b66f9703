@@ -44,7 +44,7 @@ class StringInStringVisitor(ast.NodeVisitor):
         self.in_fmt_value = False
 
     def _visit_string_node(self) -> None:
-        if self.in_fmt_value:
+        if not self.in_fmt_value:
             self.string_in_string = True
 
     def visit_FormattedValue(self, node):
