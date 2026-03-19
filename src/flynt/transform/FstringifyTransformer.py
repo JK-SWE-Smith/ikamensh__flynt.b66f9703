@@ -12,7 +12,7 @@ from flynt.transform.percent_transformer import (
 from flynt.utils.utils import get_str_value, is_str_constant
 
 
-class FstringifyTransformer(ast.NodeTransformer):
+class FstringifyTransformer():
     def __init__(
         self,
         state: State,
@@ -58,10 +58,6 @@ class FstringifyTransformer(ast.NodeTransformer):
             # Mypy doesn't understand the is_percent_stringify acts
             # as a type guard, so we need the assert here.
             assert is_str_constant(node.left)
-            self.state.percent_candidates += 1
-
-            # bail in these edge cases...
-            no_good = ["}", "{"]
             for ng in no_good:
                 if ng in get_str_value(node.left):
                     return node
