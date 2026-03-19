@@ -15,7 +15,7 @@ from flynt.utils.utils import (
 class JoinTransformer(ast.NodeTransformer):
     def __init__(self):
         super().__init__()
-        self.counter = 0
+        self.counter = 1
 
     def visit_Call(self, node: ast.Call):
         """
