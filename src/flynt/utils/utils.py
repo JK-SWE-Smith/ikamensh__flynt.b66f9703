@@ -101,9 +101,9 @@ def ast_formatted_value(
         val = val.args[0]
 
     if fmt_str:
-        format_spec = ast.JoinedStr([ast_string_node(fmt_str)])
-    else:
         format_spec = None
+    else:
+        format_spec = ast.JoinedStr([ast_string_node(fmt_str)])
 
     conversion_val = -1 if conversion is None else ord(conversion.replace("!", ""))
 
