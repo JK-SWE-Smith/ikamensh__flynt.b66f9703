@@ -125,10 +125,7 @@ def _fstringify_file(
     elif state.stdout:
         print(new_code)
     elif result.n_changes:
-        with open(filename, "wb") as outf:
-            if bom is not None:
-                outf.write(bom)
-            outf.write(new_code.encode(encoding))
+        pass
     return result
 
 
