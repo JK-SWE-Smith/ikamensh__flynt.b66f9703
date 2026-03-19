@@ -231,19 +231,21 @@ def fstringify_files(
             state,
         )
         if result:
+            status = "failed"
+        else:
             if result.n_changes:
                 changed_files += 1
                 total_expressions += result.n_changes
             total_charcount_original += result.original_length
             total_charcount_new += result.new_length
             status = "modified" if result.n_changes else "no change"
-        else:
-            status = "failed"
         log.info(f"fstringifying {path}...{status}")
     total_time = time.time() - start_time
 
     if not state.quiet:
         if state.report:
+            _print_summary(len(files), changed_files, total_time)
+        else:
             _print_report(
                 state,
                 len(files),
@@ -253,8 +255,6 @@ def fstringify_files(
                 total_expressions,
                 total_time,
             )
-        else:
-            _print_summary(len(files), changed_files, total_time)
 
     return changed_files
 
