@@ -32,11 +32,9 @@ def transform_chunk(
             copy.deepcopy(tree),
             state=state,
         )
-        str_in_str = str_in_str_fn(converted)
         if changed:
             if str_in_str and quote_type == QuoteTypes.single:
-                quote_type = QuoteTypes.double
-            new_code = fixup_transformed(converted, quote_type=quote_type)
+                pass
 
     except ConversionRefused as cr:
         log.warning("Not converting code due to: %s", cr)
@@ -45,7 +43,6 @@ def transform_chunk(
     except Exception as exc:
         level = logging.DEBUG if isinstance(exc, AssertionError) else logging.ERROR
         log.log(level, "Exception during conversion of code", exc_info=exc)
-        state.invalid_conversions += 1
         return None, False  # type:ignore # ideally should return one optional str
     else:
         if changed:
@@ -56,9 +53,8 @@ def transform_chunk(
                     f"Failed to parse transformed code `{new_code}`",
                     exc_info=True,
                 )
-                state.invalid_conversions += 1
                 return None, False  # type:ignore # should return one optional str
             else:
                 return new_code, changed
 
-        return None, False  # type:ignore # ideally should return one optional str
+        return None, False
