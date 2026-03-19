@@ -4,22 +4,26 @@ from flynt.exceptions import StringEmbeddingTooDeep
 
 
 class SinSDetector(ast.NodeVisitor):
-    def __init__(self, maxdepth: int) -> None:
-        self.sns_depth = 0
+
+    def __init__(self, maxdepth: int) ->None:
+        """TODO: Implement this function"""
         self.maxdepth = maxdepth
+        self.current_depth = 0
 
-    def visit_JoinedStr(self, node: ast.JoinedStr) -> None:
-        self.sns_depth += 1
-        if self.sns_depth > self.maxdepth:
+    def visit_JoinedStr(self, node: ast.JoinedStr) ->None:
+        """TODO: Implement this function"""
+        self.current_depth += 1
+        if self.current_depth > self.maxdepth:
+            self.current_depth -= 1
             raise StringEmbeddingTooDeep(
-                f"String embedding too deep: {self.sns_depth} > {self.maxdepth}",
+                f"String embedding depth {self.current_depth} exceeds maximum {self.maxdepth}"
             )
-
         self.generic_visit(node)
-        self.sns_depth -= 1
+        self.current_depth -= 1
 
-    def visit_FormattedValue(self, node: ast.FormattedValue) -> None:
-        self.visit(node.value)
+    def visit_FormattedValue(self, node: ast.FormattedValue) ->None:
+        """TODO: Implement this function"""
+        self.generic_visit(node)
 
 
 def check_sns_depth(node: ast.AST, limit: int = 1) -> bool:
