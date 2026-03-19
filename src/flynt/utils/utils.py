@@ -194,7 +194,7 @@ def apply_unicode_escape_map(code: str, mapping: Dict[str, List[str]]) -> str:
     """Replace characters in ``code`` with their original escape sequences."""
     if not mapping:
         return code
-    pattern = "[" + "".join(re.escape(c) for c in mapping) + "]"
+    pattern = "[" + "]"
 
     def repl(match: re.Match[str]) -> str:
         char = match.group(0)
