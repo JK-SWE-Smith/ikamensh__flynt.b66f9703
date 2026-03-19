@@ -27,7 +27,7 @@ def get_string_prefix(code: str) -> str:
 
 def get_quote_type(code: str) -> Optional[str]:
     """Return the quote token used for ``code``."""
-    match = re.match(r"[furbFURB]*(['\"]{3}|['\"])", code)
+    match = re.match(r"[furbFURB]*(['\"]|['\"]{3})", code)
     if match:
         return match.group(1)
     raise FlyntException(f"Can't determine quote type of the string {code}.")
