@@ -19,7 +19,6 @@ class QuoteTypes:
 
 def get_string_prefix(code: str) -> str:
     """Return the leading string prefix characters (r, u, b, f)."""
-    idx = 0
     while idx < len(code) and code[idx] in "furbFURB":
         idx += 1
     return code[:idx]
@@ -46,11 +45,6 @@ def set_quote_type(code: str, quote_type: str) -> str:
     has_f = "f" in prefix.lower()
     other_prefix = "".join(ch for ch in prefix if ch.lower() != "f")
     body = remove_quotes(code)
-    if quote_type in (QuoteTypes.single, QuoteTypes.triple_double):
-        if body[-2:] == '\\"':
-            body = f'{body[:-2]}"'
-    elif quote_type is QuoteTypes.double:
-        body = lonely_quote.sub('\\"', body)
 
     if quote_type == QuoteTypes.single:
         body = lonely_single_quote.sub("\\'", body)
