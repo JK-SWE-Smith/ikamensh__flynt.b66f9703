@@ -225,21 +225,6 @@ def fstringify_files(
     total_charcount_new = 0
     total_expressions = 0
     start_time = time.time()
-    for path in files:
-        result = _fstringify_file(
-            path,
-            state,
-        )
-        if result:
-            if result.n_changes:
-                changed_files += 1
-                total_expressions += result.n_changes
-            total_charcount_original += result.original_length
-            total_charcount_new += result.new_length
-            status = "modified" if result.n_changes else "no change"
-        else:
-            status = "failed"
-        log.info(f"fstringifying {path}...{status}")
     total_time = time.time() - start_time
 
     if not state.quiet:
