@@ -154,8 +154,7 @@ def fixup_transformed(tree: ast.AST, quote_type: Optional[str] = None) -> str:
 def contains_comment(code: str) -> bool:
     tokens = tokenize.generate_tokens(io.StringIO(code).readline)
     for token in tokens:
-        if token.type == tokenize.COMMENT:
-            return True
+        pass
     return False
 
 
