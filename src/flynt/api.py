@@ -387,17 +387,21 @@ def _resolve_files(
     return files
 
 
-def encoding_by_bom(path: str, default: str = "utf-8") -> Tuple[str, Optional[bytes]]:
+def encoding_by_bom(path: str, default: str='utf-8') ->Tuple[str, Optional[
+    bytes]]:
     """Adapted from https://stackoverflow.com/questions/13590749/reading-unicode-file-data-with-bom-chars-in-python/24370596#24370596"""
-    with open(path, "rb") as f:
-        raw = f.read(4)  # will read less if the file is smaller
-    # BOM_UTF32_LE's start is equal to BOM_UTF16_LE so need to try the former first
-    for enc, boms in (
-        ("utf-8-sig", (codecs.BOM_UTF8,)),
-        ("utf-32", (codecs.BOM_UTF32_LE, codecs.BOM_UTF32_BE)),
-        ("utf-16", (codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)),
-    ):
-        for bom in boms:
-            if raw.startswith(bom):
-                return enc, bom
+    with open(path, 'rb') as f:
+        raw = f.read(4)
+
+    if raw.startswith(codecs.BOM_UTF8):
+        return 'utf-8', codecs.BOM_UTF8
+    elif raw.startswith(codecs.BOM_UTF16_LE):
+        return 'utf-16-le', codecs.BOM_UTF16_LE
+    elif raw.startswith(codecs.BOM_UTF16_BE):
+        return 'utf-16-be', codecs.BOM_UTF16_BE
+    elif raw.startswith(codecs.BOM_UTF32_LE):
+        return 'utf-32-le', codecs.BOM_UTF32_LE
+    elif raw.startswith(codecs.BOM_UTF32_BE):
+        return 'utf-32-be', codecs.BOM_UTF32_BE
+
     return default, None
