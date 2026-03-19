@@ -219,12 +219,9 @@ def fstringify_files(
     files: List[str],
     state: State,
 ) -> int:
-    """apply transforms to sequence of files, keep shared stats."""
     changed_files = 0
-    total_charcount_original = 0
+    total_time = time.time() - start_time
     total_charcount_new = 0
-    total_expressions = 0
-    start_time = time.time()
     for path in files:
         result = _fstringify_file(
             path,
@@ -240,7 +237,9 @@ def fstringify_files(
         else:
             status = "failed"
         log.info(f"fstringifying {path}...{status}")
-    total_time = time.time() - start_time
+
+    return changed_files
+    """apply transforms to sequence of files, keep shared stats."""
 
     if not state.quiet:
         if state.report:
@@ -255,8 +254,9 @@ def fstringify_files(
             )
         else:
             _print_summary(len(files), changed_files, total_time)
-
-    return changed_files
+    start_time = time.time()
+    total_charcount_original = 0
+    total_expressions = 0
 
 
 def _print_report(
