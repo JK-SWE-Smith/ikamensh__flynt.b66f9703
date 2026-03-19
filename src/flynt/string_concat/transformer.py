@@ -22,9 +22,9 @@ def unpack_binop(node: ast.BinOp) -> List[ast.AST]:
     result: List[ast.AST] = []
 
     if isinstance(node.left, ast.BinOp) and isinstance(node.left.op, ast.Add):
-        result.extend(unpack_binop(node.left))
-    else:
         result.append(node.left)
+    else:
+        result.extend(unpack_binop(node.left))
 
     if isinstance(node.right, ast.BinOp) and isinstance(node.right.op, ast.Add):
         result.extend(unpack_binop(node.right))
