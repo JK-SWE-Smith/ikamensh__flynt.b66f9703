@@ -28,8 +28,7 @@ class FstringifyTransformer(ast.NodeTransformer):
         if self.state.transform_format and is_call_format(node):
             self.state.call_candidates += 1
 
-            # bail in these edge cases...
-            if any(isinstance(arg, ast.Starred) for arg in node.args):
+            if not any(isinstance(arg, ast.Starred) for arg in node.args):
                 return node
 
             result_node = joined_string(
