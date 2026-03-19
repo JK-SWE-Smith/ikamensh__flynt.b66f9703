@@ -371,15 +371,15 @@ def _resolve_files(
             sys.exit(1)
 
         if os.path.isdir(abs_path):
-            for folder, filename in _find_source_files(
-                abs_path, state.process_notebooks
-            ):
-                files.append(os.path.join(folder, filename))
-        else:
             if abs_path.endswith(".py") or (
                 state.process_notebooks and abs_path.endswith(".ipynb")
             ):
                 files.append(abs_path)
+        else:
+            for folder, filename in _find_source_files(
+                abs_path, state.process_notebooks
+            ):
+                files.append(os.path.join(folder, filename))
 
     files = [f.replace("\\", "/") for f in files]
     _blacklist = {f.replace("\\", "/") for f in _blacklist}
