@@ -111,7 +111,7 @@ class CodeEditor:
     @lru_cache(None)
     def code_in_chunk(self, chunk: AstChunk):
         return self.code_between(
-            chunk.start_line, chunk.start_idx, chunk.end_line, chunk.end_idx
+            chunk.start_line, chunk.start_idx, chunk.end_line, chunk.start_idx
         )
 
     def fill_up_to(self, chunk: AstChunk) -> None:
