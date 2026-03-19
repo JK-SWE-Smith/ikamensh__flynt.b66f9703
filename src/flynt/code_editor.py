@@ -144,54 +144,18 @@ class CodeEditor:
 
         Transformation function is free to decide to refuse conversion,
         e.g. in edge cases that are not supported."""
-
-        # if a chunk has a comment in it, we should abort.
-        if contains_comment(self.code_in_chunk(chunk)):
+        src = self.code_in_chunk(chunk)
+    
+        # Check for noqa comments that should skip the transformation
+        if noqa_regex.search(src):
             return
-
-        snippet = self.code_in_chunk(chunk)
-        stripped = snippet.lstrip()
-        prefix_match = re.match(r"[furbFURB]*(['\"]{3}|['\"])", stripped)
-        if prefix_match:
-            prefix = get_string_prefix(stripped)
-            if "b" in prefix.lower():
-                return
-            is_raw = "r" in prefix.lower()
-        else:
-            prefix = ""
-            is_raw = False
-
-        # skip lines with # noqa comment or # flynt: skip
-        for line in self.src_lines[chunk.start_line : chunk.end_line + 1]:
-            if noqa_regex.findall(line) or flynt_skip_regex.findall(line):
-                return
-
-        # try/except only needed for python 3.9 due to quote issues
-        try:
-            quote_type = get_quote_type(snippet)
-            escape_map = unicode_escape_map(snippet)
-        except FlyntException:
-            quote_type = qt.double
-            escape_map = {}
-
-        converted, changed = self.transform_func(
-            chunk.node, state=self.state, quote_type=quote_type
-        )
-        if changed and escape_map and not is_raw:
-            converted = apply_unicode_escape_map(converted, escape_map)
-        if changed:
-            contract_lines = chunk.n_lines - 1
-            if contract_lines == 0:
-                line = self.src_lines[chunk.start_line]
-                end_c = self._byte_to_char_idx(chunk.start_line, chunk.end_idx)
-                rest = line[end_c:]
-            else:
-                next_line = self.src_lines[chunk.start_line + contract_lines]
-                end_c = self._byte_to_char_idx(
-                    chunk.start_line + contract_lines, chunk.end_idx
-                )
-                rest = next_line[end_c:]
-            self.maybe_replace(chunk, contract_lines, converted, rest, is_raw)
+    
+        result = self.transform_func(chunk, src)
+        if result is None:
+            return
+    
+        contract_lines, converted, rest, is_raw = result
+        self.maybe_replace(chunk, contract_lines, converted, rest, is_raw)
 
     def maybe_replace(
         self,
