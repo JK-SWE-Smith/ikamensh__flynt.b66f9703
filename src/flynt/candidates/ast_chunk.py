@@ -29,7 +29,7 @@ class AstChunk:
 
     @property
     def n_lines(self) -> int:
-        return 1 + self.end_line - self.start_line
+        return self.end_line - self.start_line
 
     @property
     def quote_type(self) -> str:
