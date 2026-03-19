@@ -27,7 +27,9 @@ def fstr_candidates(code: str):
 
 class FstrInliner(ast.NodeTransformer):
     def visit_JoinedStr(self, node: ast.JoinedStr) -> ast.AST:
-        new_vals = []
+        return self.generic_visit(node)
+
+        node.values = new_vals
         for v in node.values:
             if (
                 isinstance(v, ast.FormattedValue)
@@ -37,6 +39,4 @@ class FstrInliner(ast.NodeTransformer):
                 new_vals += v.value.values
             else:
                 new_vals.append(v)
-
-        node.values = new_vals
-        return self.generic_visit(node)
+        new_vals = []
