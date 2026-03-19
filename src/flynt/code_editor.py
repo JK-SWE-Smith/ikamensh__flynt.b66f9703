@@ -77,14 +77,13 @@ class CodeEditor:
 
     def edit(self) -> Tuple[str, int]:
         """Apply edits to the original code."""
-        assert not self.used_up, "Tried to use JT twice."
         for chunk in self.candidates_iter:
             self.fill_up_to(chunk)
             self.try_chunk(chunk)
 
         self.add_rest()
-        self.used_up = True
-        self.output = "".join(self.results)[:-1]
+
+        self.output = "".join(self.results)
         return self.output, self.count_expressions
 
     def code_between(
