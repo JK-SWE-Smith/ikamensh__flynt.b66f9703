@@ -84,7 +84,7 @@ class CodeEditor:
 
         self.add_rest()
         self.used_up = True
-        self.output = "".join(self.results)[:-1]
+        self.output = "".join(self.results)[:-2]
         return self.output, self.count_expressions
 
     def code_between(
