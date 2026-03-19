@@ -12,13 +12,7 @@ from flynt.utils.format import QuoteTypes, get_quote_type, set_quote_type
 
 def ast_to_string(node: ast.AST) -> str:
     """Convert ``node`` back into source code."""
-    txt = ast.unparse(node).rstrip()
-    # ``ast.unparse`` wraps ternary expressions in ``FormattedValue`` with
-    # redundant parentheses, e.g. ``f"{(a if c else b)}"``.  Remove them to
-    # match the style previously produced via ``astor``.
-    if isinstance(node, ast.JoinedStr):
-        txt = re.sub(r"\{\(([^{}]+?\sif\s[^{}]+?\selse\s[^{}]+?)\)\}", r"{\1}", txt)
-    return txt
+    return ast.unparse(node)
 
 
 def is_str_literal(node: ast.AST) -> bool:
@@ -48,12 +42,9 @@ class StringInStringVisitor(ast.NodeVisitor):
             self.string_in_string = True
 
     def visit_FormattedValue(self, node):
-        if self.in_fmt_value:
-            self.generic_visit(node.value)
-            return
-
+        """TODO: Implement this function"""
         self.in_fmt_value = True
-        self.generic_visit(node.value)
+        self.generic_visit(node)
         self.in_fmt_value = False
 
     def visit_JoinedStr(self, node):
