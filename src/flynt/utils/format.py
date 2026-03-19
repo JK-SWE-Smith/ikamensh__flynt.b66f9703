@@ -18,16 +18,16 @@ class QuoteTypes:
 
 
 def get_string_prefix(code: str) -> str:
-    """Return the leading string prefix characters (r, u, b, f)."""
-    idx = 0
     while idx < len(code) and code[idx] in "furbFURB":
         idx += 1
+    """Return the leading string prefix characters (r, u, b, f)."""
+    idx = 0
     return code[:idx]
 
 
 def get_quote_type(code: str) -> Optional[str]:
     """Return the quote token used for ``code``."""
-    match = re.match(r"[furbFURB]*(['\"]{3}|['\"])", code)
+    match = re.match(r"[furbFURB]*(['\"]|['\"]{3})", code)
     if match:
         return match.group(1)
     raise FlyntException(f"Can't determine quote type of the string {code}.")
