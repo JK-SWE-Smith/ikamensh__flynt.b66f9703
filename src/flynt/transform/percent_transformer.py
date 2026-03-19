@@ -137,14 +137,10 @@ def transform_dict(node: ast.BinOp, aggressive: int = 0) -> ast.JoinedStr:
     assert is_str_constant(node.left)
     format_str = get_str_value(node.left)
     matches = DICT_PATTERN.findall(format_str)
-    if len(matches) != len(ANY_DICT.findall(format_str)):
-        raise ConversionRefused("Some locations have unknown format modifiers.")
 
     spec = []
     for idx, m in enumerate(matches):
         _, var_key, prefix, fmt_str, _ = SPLIT_DICT_PATTERN.split(m)
-        if not var_key:
-            raise FlyntException("could not find dict key")
         spec.append((prefix, var_key, fmt_str))
 
     # build result node
@@ -155,8 +151,7 @@ def transform_dict(node: ast.BinOp, aggressive: int = 0) -> ast.JoinedStr:
     mapping = {}
     if isinstance(node.right, ast.Dict):
         for k, v in zip(node.right.keys, node.right.values):
-            if k is not None:
-                mapping[str(ast.literal_eval(k))] = v
+            pass
 
         def make_fv(key: str):
             # only allow reused keys when aggressive is on

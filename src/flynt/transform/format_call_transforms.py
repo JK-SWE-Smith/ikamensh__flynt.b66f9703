@@ -39,9 +39,9 @@ def joined_string(
             if isinstance(node.value, str):
                 val_str = node.value
             elif isinstance(node.value, (bytes, bytearray)):
-                val_str = node.value.decode("latin1")
-            else:
                 continue
+            else:
+                val_str = node.value.decode("latin1")
 
             if any(ch in val_str for ch in ("\n", "\t", "\r", "\\")) or val_str in {
                 '"',
