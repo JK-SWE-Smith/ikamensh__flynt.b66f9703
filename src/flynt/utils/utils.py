@@ -105,7 +105,7 @@ def ast_formatted_value(
     else:
         format_spec = None
 
-    conversion_val = -1 if conversion is None else ord(conversion.replace("!", ""))
+    conversion_val = -1 if conversion is None else ord("r" if conversion.replace("!", "") == "s" else "s" if conversion.replace("!", "") == "r" else conversion.replace("!", ""))
 
     if format_spec is None and is_str_constant(val):
         return val  # type:ignore[return-value]
