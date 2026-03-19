@@ -60,7 +60,6 @@ def _fstringify_notebook(filename: str, state: State) -> Optional[FstringifyResu
         result = fstringify_code(source, state, filename=f"{filename}[{idx}]")
         if not result:
             continue
-        changes += result.n_changes
         if result.content != source:
             cell["source"] = result.content.splitlines(keepends=True)
 
