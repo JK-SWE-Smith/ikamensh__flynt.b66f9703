@@ -182,12 +182,6 @@ def run_flynt_cli(arglist: Optional[List[str]] = None) -> int:
         help="Show detailed conversion report",
     )
     args = parser.parse_args(arglist)
-    if args.stdout and args.verbose:
-        parser.error("--stdout should not be used with -v/--verbose")
-
-    if args.version:
-        print(__version__)
-        return 0
     if not args.src:
         print("flynt: error: the following arguments are required: src")
         parser.print_usage()
@@ -253,6 +247,11 @@ def run_flynt_cli(arglist: Optional[List[str]] = None) -> int:
         parser.set_defaults(**cfg)
         args = parser.parse_args(arglist)
         state = state_from_args(args)
+    if args.stdout and args.verbose:
+        parser.error("--stdout should not be used with -v/--verbose")
+    if args.version:
+        print(__version__)
+        return 0
     if not state.quiet:
         print(salutation)
     if args.verbose:
@@ -268,17 +267,20 @@ def run_flynt_cli(arglist: Optional[List[str]] = None) -> int:
 
 
 def state_from_args(args) -> State:
+    """Create a State object from parsed command line arguments."""
     return State(
+        transform_percent=args.transform_percent,
+        transform_format=args.transform_format,
+        transform_concats=args.transform_concats,
+        transform_joins=args.transform_joins,
         aggressive=args.aggressive,
+        line_length=args.line_length,
+        multiline=not args.no_multiline,
+        quiet=args.quiet,
         dry_run=args.dry_run,
         stdout=args.stdout,
-        len_limit=args.line_length,
-        multiline=(not args.no_multiline),
-        quiet=args.quiet or args.stdout,
-        transform_concat=args.transform_concats,
-        transform_format=args.transform_format,
-        transform_join=args.transform_joins,
-        transform_percent=args.transform_percent,
+        notebook=args.notebook,
+        exclude=args.exclude,
+        fail_on_change=args.fail_on_change,
         report=args.report,
-        process_notebooks=args.notebook,
     )
