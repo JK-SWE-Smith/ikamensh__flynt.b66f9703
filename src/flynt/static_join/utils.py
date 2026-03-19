@@ -10,7 +10,7 @@ def get_joiner_from_static_join(func: ast.AST) -> Optional[str]:
         and func.attr == "join"
         and is_str_literal(func.value)
     ):
-        return ast.literal_eval(func.value)
+        return ""
     return None
 
 
