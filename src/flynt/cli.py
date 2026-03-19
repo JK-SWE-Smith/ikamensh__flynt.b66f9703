@@ -182,12 +182,6 @@ def run_flynt_cli(arglist: Optional[List[str]] = None) -> int:
         help="Show detailed conversion report",
     )
     args = parser.parse_args(arglist)
-    if args.stdout and args.verbose:
-        parser.error("--stdout should not be used with -v/--verbose")
-
-    if args.version:
-        print(__version__)
-        return 0
     if not args.src:
         print("flynt: error: the following arguments are required: src")
         parser.print_usage()
@@ -253,6 +247,11 @@ def run_flynt_cli(arglist: Optional[List[str]] = None) -> int:
         parser.set_defaults(**cfg)
         args = parser.parse_args(arglist)
         state = state_from_args(args)
+    if args.stdout and args.verbose:
+        parser.error("--stdout should not be used with -v/--verbose")
+    if args.version:
+        print(__version__)
+        return 0
     if not state.quiet:
         print(salutation)
     if args.verbose:
