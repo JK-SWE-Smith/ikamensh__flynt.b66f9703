@@ -62,7 +62,7 @@ def _fstringify_notebook(filename: str, state: State) -> Optional[FstringifyResu
             continue
         changes += result.n_changes
         if result.content != source:
-            cell["source"] = result.content.splitlines(keepends=True)
+            cell["source"] = result.content.splitlines()
 
     new_dump = json.dumps(nb, ensure_ascii=False, indent=1)
     if state.dry_run and changes:
