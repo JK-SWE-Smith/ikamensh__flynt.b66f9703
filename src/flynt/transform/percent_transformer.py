@@ -213,16 +213,6 @@ def transform_tuple(node: ast.BinOp, *, aggressive: int = 0) -> ast.JoinedStr:
     blocks = deque(VAR_KEY_PATTERN.split(format_str))
     segments.append(ast_string_node(blocks.popleft().replace("%%", "%")))
 
-    while len(blocks) > 0:
-        fmt_prefix = blocks.popleft()
-        fmt_spec = blocks.popleft()
-        val = str_vars.popleft()
-
-        fv = formatted_value(fmt_prefix, fmt_spec, val, aggressive=aggressive)
-
-        segments.append(fv)
-        segments.append(ast_string_node(blocks.popleft().replace("%%", "%")))
-
     return ast.JoinedStr(segments)
 
 
